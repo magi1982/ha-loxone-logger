@@ -2,6 +2,12 @@
 
 Stand: 01.12.2026 · Status: **Idee / Konzept – noch kein Code** (Code erst nach „mach es“)
 
+## Entscheidungen (01.12.2026)
+- **Nur den Logger bauen.** Eigenständige Integration, kein Fork von PyLoxone, keine Änderungen an fremdem Code.
+- PyLoxone bleibt (falls genutzt) separat installiert; UDP-Senden an Loxone, eigene Seite und Websocket-Teil sind **später/optional**.
+- **PyLoxone (Apache 2.0) dient als Vorlage** für Aufbau, Struktur, Benennung, Tests und Übersetzungen. Wird Code übernommen: Lizenz-/Copyright-Hinweis behalten und Datei als geändert markieren, README nennt die Quelle.
+- Hinweis: PyLoxone bekommt Farben über den Websocket als Text (`hsv(h,s,v)`, `temp(helligkeit,kelvin)`); der Logger liefert dagegen die **numerischen Ausgangswerte** (siehe Lichter). Parser daher nicht direkt übernehmbar, Umrechnungs-Helfer (z. B. Farbtemperatur) schon.
+
 ## Ziel
 Beliebige Loxone-Werte (Ein-/Ausgänge, jede einzelne Lampe, Relais, Sensoren, Status) live in Home Assistant als Entitäten – **ohne** Visualisierung in der Loxone-App, **ohne** viele virtuelle Ausgänge, **ohne** den Miniserver zu belasten.
 
