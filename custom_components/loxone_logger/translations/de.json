@@ -40,7 +40,8 @@
           "orphan_auto_delete": "Verwaiste Werte automatisch löschen",
           "entity_limit": "Höchstzahl der Werte",
           "alarm_armed_sensor": "Alarm: Sensor „scharf“ anlegen",
-          "impulse_events": "NFC Code Touch: Ereignisse anlegen"
+          "impulse_events": "NFC Code Touch: Ereignisse anlegen",
+          "problem_issue": "Nicht angenommene Zeilen melden"
         },
         "data_description": {
           "allowed_source": "Empfohlen: die IP-Adresse deines Miniservers. Leer lassen, um jeden Absender anzunehmen.",
@@ -52,7 +53,8 @@
           "orphan_auto_delete": "Ein: Verwaiste Werte werden ohne Rückfrage gelöscht. Aus (empfohlen): Du wählst sie unter Reparaturen aus.",
           "entity_limit": "Schützt Home Assistant vor einer Flut neuer Namen. Weitere Werte werden ignoriert und unter Reparaturen gemeldet.",
           "alarm_armed_sensor": "Für das Kürzel AL.S (Status der Alarmanlage). Ein: Neben dem Status zeigt ein Binärsensor „ein“, wenn die Alarmanlage scharf ist (mit oder ohne Bewegungsmelder). Nutze ihn in Automationen.",
-          "impulse_events": "Für die Kürzel NFC.As, NFC.Ad und NFC.Bell. Ein: Jeder Impuls erzeugt eine Ereignis-Entität und das Ereignis loxone_logger_impulse. Bei NFC.As enthält das Ereignis den Benutzer aus NFC.Ula im selben Raum. Aus: Nur der Binärsensor bleibt."
+          "impulse_events": "Für die Kürzel NFC.As, NFC.Ad und NFC.Bell. Ein: Jeder Impuls erzeugt eine Ereignis-Entität und das Ereignis loxone_logger_impulse. Bei NFC.As enthält das Ereignis den Benutzer aus NFC.Ula im selben Raum. Aus: Nur der Binärsensor bleibt.",
+          "problem_issue": "Zeigt eine Reparatur-Meldung mit den Loxone-Objekten, deren Zeilen Home Assistant nicht annimmt (oder ohne Typ annimmt), mit Grund und Lösung. Die Meldung verschwindet, wenn 24 Stunden lang keine solche Zeile mehr kam. Der Diagnose-Sensor „Probleme“ zeigt die Liste immer."
         }
       }
     },
@@ -93,6 +95,9 @@
           "armed_with_motion": "Aktiviert mit Bewegungsmeldern",
           "armed_without_motion": "Aktiviert ohne Bewegungsmelder"
         }
+      },
+      "problems": {
+        "name": "Probleme"
       }
     },
     "binary_sensor": {
@@ -172,6 +177,10 @@
     "limit": {
       "title": "Loxone Logger: Grenze von {limit} Werten erreicht",
       "description": "Neue Werte werden ignoriert. Erhöhe die Höchstzahl der Werte in den Optionen oder lösche Werte, die du nicht brauchst."
+    },
+    "problems": {
+      "title": "Loxone-Zeilen werden nicht angenommen",
+      "description": "Home Assistant nimmt die Zeilen von {count} Loxone-Objekten nicht an oder nimmt sie ohne Typ an. Ändere den Logger-Text in Loxone Config:\n\n{list}\n\nDie Meldung verschwindet, wenn 24 Stunden lang keine solche Zeile mehr kam. Der Diagnose-Sensor „Probleme“ zeigt die ganze Liste."
     }
   }
 }

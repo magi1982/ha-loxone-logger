@@ -29,7 +29,7 @@ Stand: 01.12.2026 · Status: **0.2.0 gebaut (Testversion, „mach es“ am 01.12
 - **Bestehende Entitäten:** Nach dem Update bekommen schon angelegte Werte die neue Einheit und Klasse (gleiche unique_id, Verlauf bleibt).
 - Beobachtung Test 01.12.: `NFC.Ula` mit `<v>` liefert `1` statt Benutzername → prüfen, welcher Platzhalter den Text liefert (`<v>` am Textausgang? Statusbaustein?).
 
-## Idee 0.2.5: Zeigen, was nicht angenommen wird (wartet auf „mach es“)
+## Umgesetzt in 0.2.5 („mach es“ am 01.12.2026): Zeigen, was nicht angenommen wird
 Problem: Abgewiesene Zeilen sieht man heute nur als Zahl (`Verworfene Zeilen`, Grund-Zähler) oder im Diagnose-Download. Man weiss nicht, **welches Loxone-Objekt** betroffen ist und **was man ändern muss**.
 - **Sensor „Probleme“** (Diagnose): Zustand = Anzahl betroffener Objekte. Attribut `objects`: pro Objekt (Raum;Name;Kürzel bzw. Objekt-Bezeichnung) Grund, Anzahl, letzte Zeile (gekürzt), Zeitpunkt, Lösungshinweis. Max. 50 Objekte, älteste fallen weg. Nach Neustart leer (nur Laufzeit).
 - **Gründe mit Hinweis (DE/EN übersetzt):** falsches Kürzel → erlaubte Kürzel nennen · Raum/Name mit Leerzeichen oder Sonderzeichen → `_` verwenden · zu wenige Felder → Format `HA;Raum;Name;Kürzel;<v>` · unbekanntes Kürzel (angenommen, aber ohne Typ) → passendes Kürzel vorschlagen · Grenze erreicht · fremder Absender.

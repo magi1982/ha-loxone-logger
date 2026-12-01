@@ -66,6 +66,9 @@ def test_rename_candidates_and_rename():
     m.observe(rec("HA;Office;Motion;Mo;1"), 0.0)
     m.observe(rec("HA;Hall;Other;Lc;50"), 0.0)  # other room and name → no candidate
     new = m.observe(rec("HA;Office;CeilingSpot;Lc;60"), 3600.0).entry
+    assert m.rename_candidates(new) == []  # wait: the new value must arrive a few times first
+    m.observe(rec("HA;Office;CeilingSpot;Lc;61"), 3700.0)
+    new = m.observe(rec("HA;Office;CeilingSpot;Lc;62"), 3800.0).entry
     assert [e.name for e in m.rename_candidates(new)] == ["Spot"]
     moved = m.rename("office/spot", new.key)
     assert moved is not None and moved.key == "office/ceilingspot" and moved.first_seen == 0.0
@@ -76,11 +79,36 @@ def test_no_rename_when_old_is_still_alive_or_too_old():
     m = Model()
     m.observe(rec("HA;Office;Spot;Lc;50"), 0.0)
     m.observe(rec("HA;Office;Spot;Lc;50"), 5000.0)  # still sends after the new one appeared
-    new = m.observe(rec("HA;Office;Spot2;Lc;60"), 3600.0).entry
+    for t in (3600.0, 3700.0, 3800.0):
+        new = m.observe(rec("HA;Office;Spot2;Lc;60"), t).entry
     assert m.rename_candidates(new) == []
     m2 = Model()
     m2.observe(rec("HA;Office;Spot;Lc;50"), 0.0)
-    assert m2.rename_candidates(m2.observe(rec("HA;Office;Spot2;Lc;60"), 8 * DAY).entry) == []
+    for t in (8 * DAY, 8 * DAY + 1, 8 * DAY + 2):
+        new = m2.observe(rec("HA;Office;Spot2;Lc;60"), t).entry
+    assert m2.rename_candidates(new) == []
+
+
+def test_no_rename_across_rooms():
+    """Many rooms use the same name (Motion, CO2). A new room is never a rename of another room."""
+    m = Model()
+    m.observe(rec("HA;Living;CO2;ppm;600"), 0.0)
+    m.observe(rec("HA;Hall;Motion;Mo;1"), 0.0)
+    for t in (100.0, 200.0, 300.0):
+        co2 = m.observe(rec("HA;Bath;CO2;ppm;450"), t).entry
+        motion = m.observe(rec("HA;Cloakroom;Motion;Mo;1"), t).entry
+    assert m.rename_candidates(co2) == []
+    assert m.rename_candidates(motion) == []
+
+
+def test_seen_counts_up_and_is_stored():
+    m = Model()
+    for t in range(5):
+        e = m.observe(rec("HA;Office;Spot;Lc;50"), float(t)).entry
+    assert e.seen == 3  # stops at the rename limit
+    old_data = {**e.to_dict()}
+    old_data.pop("seen")
+    assert Model.from_dict({"entries": [old_data]}).entries["office/spot"].seen == 3  # stored before 0.2.5
 
 
 def test_fixed_id_survives_renames():

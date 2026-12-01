@@ -137,9 +137,21 @@ All options have a description in the dialog.
 | Maximum number of values | 1000 | Protection against a flood of new names. |
 | Alarm: add an “armed” sensor | on | Binary sensor next to `AL.S`. |
 | NFC Code Touch: create events | on | Event entity and event `loxone_logger_impulse` for `NFC.As`, `NFC.Ad`, `NFC.Bell`. |
+| Report lines that are not taken | off | Repairs message with object, reason and solution. Goes away after 24 hours without such a line. |
 
 ## See the data that arrives
-- **Diagnostic sensors** on the device *Loxone Logger*: received values, rejected lines, ignored datagrams, last value, known/waiting/orphaned values, unknown codes.
+- **Diagnostic sensors** on the device *Loxone Logger*: received values, rejected lines, ignored datagrams, last value, known/waiting/orphaned values, unknown codes, problems.
+- **Problems:** the sensor *Problems* counts the Loxone objects whose lines Home Assistant does not take (or takes without type). The attribute `objects` lists each object with reason and solution. A good line from the object removes it. Problems older than 24 hours go away. Dashboard card (change the entity ID to yours):
+  ```yaml
+  type: markdown
+  title: Loxone Logger – problems
+  content: >
+    {% set rows = state_attr('sensor.loxone_logger_udp_7000_problems', 'objects') or [] %}
+    {% if rows %}| Object | Reason | Solution |
+    |---|---|---|
+    {% for r in rows %}| {{ r.room }} · {{ r.name }} · {{ r.code }} | {{ r.reason_text }} | {{ r.solution }} |
+    {% endfor %}{% else %}No problems.{% endif %}
+  ```
 - **Live:** switch on the event option, then open Developer tools → Events and listen to `loxone_logger_received`.
 - **Log:** add `logger: logs: custom_components.loxone_logger: debug` to `configuration.yaml`.
 - **Diagnostics download:** Settings → Devices & services → Loxone Logger → ⋮ → Download diagnostics.
@@ -301,9 +313,21 @@ Alle Optionen haben im Dialog eine Beschreibung.
 | Höchstzahl der Werte | 1000 | Schutz vor einer Flut neuer Namen. |
 | Alarm: Sensor „scharf“ anlegen | ein | Binärsensor neben `AL.S`. |
 | NFC Code Touch: Ereignisse anlegen | ein | Ereignis-Entität und Ereignis `loxone_logger_impulse` für `NFC.As`, `NFC.Ad`, `NFC.Bell`. |
+| Nicht angenommene Zeilen melden | aus | Reparatur-Meldung mit Objekt, Grund und Lösung. Verschwindet nach 24 Stunden ohne solche Zeile. |
 
 ## Ankommende Daten sehen
-- **Diagnose-Sensoren** am Gerät *Loxone Logger*: empfangene Werte, verworfene Zeilen, ignorierte Datagramme, letzter Wert, bekannte/wartende/verwaiste Werte, unbekannte Kürzel.
+- **Diagnose-Sensoren** am Gerät *Loxone Logger*: empfangene Werte, verworfene Zeilen, ignorierte Datagramme, letzter Wert, bekannte/wartende/verwaiste Werte, unbekannte Kürzel, Probleme.
+- **Probleme:** Der Sensor *Probleme* zählt die Loxone-Objekte, deren Zeilen Home Assistant nicht annimmt (oder ohne Typ annimmt). Das Attribut `objects` nennt pro Objekt Grund und Lösung. Eine gute Zeile vom Objekt entfernt den Eintrag. Probleme älter als 24 Stunden verschwinden. Dashboard-Karte (Entitäts-ID an deine anpassen):
+  ```yaml
+  type: markdown
+  title: Loxone Logger – Probleme
+  content: >
+    {% set rows = state_attr('sensor.loxone_logger_udp_7000_probleme', 'objects') or [] %}
+    {% if rows %}| Objekt | Grund | Lösung |
+    |---|---|---|
+    {% for r in rows %}| {{ r.room }} · {{ r.name }} · {{ r.code }} | {{ r.reason_text }} | {{ r.solution }} |
+    {% endfor %}{% else %}Keine Probleme.{% endif %}
+  ```
 - **Live:** Ereignis-Option einschalten, dann Entwicklerwerkzeuge → Ereignisse öffnen und `loxone_logger_received` abonnieren.
 - **Protokoll:** `logger: logs: custom_components.loxone_logger: debug` in `configuration.yaml` eintragen.
 - **Diagnose herunterladen:** Einstellungen → Geräte & Dienste → Loxone Logger → ⋮ → Diagnose herunterladen.

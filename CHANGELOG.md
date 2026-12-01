@@ -2,6 +2,15 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [0.2.5] – 2026-12-01
+### Added
+- Diagnostic sensor “Problems”: lists every Loxone object whose lines Home Assistant does not take (or takes without type), with reason, count, last line and solution (in German or English). A good line from the object removes it; problems older than 24 hours go away. The list is not written to the database.
+- Repairs message “Loxone lines are not taken” with the same list (new option, off by default). It goes away by itself.
+- Diagnostics download: the problem list.
+
+### Fixed
+- False rename suggestions in Repairs. Many rooms use the same name (`Motion`, `CO2`), and a new room was offered as a rename of another room. Now a rename is only suggested in the same room, and only after the new value arrived three times while the old one stayed silent. Old suggestions are removed at start.
+
 ## [0.2.4] – 2026-12-01
 ### Added
 - A unit can be the code: `ppm`, `°C`, `W`, `kW`, `Wh`, `kWh`, `V`, `A`, `lx`, `%`. Example: `HA;Bath;CO2;ppm;<v>`. Before, these codes showed up under “Unknown codes”, and the sensor had no unit, no device class and no long-term statistics.

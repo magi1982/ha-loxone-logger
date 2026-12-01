@@ -44,16 +44,18 @@ from .const import (
     OPT_LIMIT,
     OPT_ORPHAN_DAYS,
     OPT_ORPHAN_DELETE,
+    OPT_PROBLEM_ISSUE,
     OPT_SOURCE,
     ORPHAN_CHECK_INTERVAL,
+    PROBLEM_CHECK_INTERVAL,
     SAVE_DELAY,
     SIGNAL_STATS,
     STATS_INTERVAL,
     STORAGE_VERSION,
 )
-from .logic import codes
+from .logic import codes, problems
 from .logic.lineparser import Record, Rejected, parse_datagram
-from .logic.model import Entry, Model
+from .logic.model import RENAME_MIN_VALUES, Entry, Model
 
 LOG = logging.getLogger(__package__)
 
@@ -132,6 +134,10 @@ class Hub:
         self._transport: asyncio.DatagramTransport | None = None
         self._stats_dirty = True
         self._hub_device_id: str | None = None
+        self.problems = problems.ProblemLog()
+        self._problems_shown = -1  # version of the problem log that the sensor shows
+        self._issue_shown: tuple | None = None  # objects and reasons in the Repairs issue
+        self._rename_checked: set[str] = set()
 
     # ---------- identities
 
@@ -170,6 +176,9 @@ class Hub:
     def start_timers(self) -> None:
         self.entry.async_on_unload(async_track_time_interval(self.hass, self._publish_stats, timedelta(seconds=STATS_INTERVAL)))
         self.entry.async_on_unload(async_track_time_interval(self.hass, self._check_orphans, timedelta(seconds=ORPHAN_CHECK_INTERVAL)))
+        self.entry.async_on_unload(async_track_time_interval(self.hass, self._expire_problems, timedelta(seconds=PROBLEM_CHECK_INTERVAL)))
+        self._clear_rename_issues()
+        self._update_problem_issue()
         self._check_orphans()
         self._update_pending_issue()
         self._cleanup_extras()
@@ -367,12 +376,14 @@ class Hub:
         if allowed and sender != allowed:
             self.stats.ignored_sender += 1
             self.stats.last_ignored_sender = sender
+            self.problems.add(problems.IGNORED_SENDER, problems.Parts("", "", "", ""), sender, time.time(), detail=sender)
             return
         for result in parse_datagram(data, self.prefix):
             if isinstance(result, Rejected):
                 self.stats.rejected += 1
                 self.stats.reject_reasons[result.reason] += 1
                 self.stats.add_line(result.reason, result.line)
+                self.problems.add(result.reason, problems.split_line(result.line, self.prefix), result.line, time.time())
                 LOG.debug("Rejected (%s): %s", result.reason, result.line)
                 continue
             try:
@@ -391,14 +402,19 @@ class Hub:
         LOG.debug("Received %s (%s)", line, obs.action)
         if not codes.lookup(rec.code, rec.unit)[0].known:
             self.stats.unknown_codes[rec.code] += 1
+            self.problems.add(problems.UNKNOWN_CODE, problems.Parts("", rec.room, rec.name, rec.code), line, now)
+        elif obs.action != "limit":
+            self.problems.resolve(rec.room, rec.name)
 
         if obs.action == "update":
             self._move_room(obs.entry)
             for entity in self._own_entities(obs.entry.key):
                 entity.update_from(obs.entry)
+            if obs.entry.seen >= RENAME_MIN_VALUES and obs.entry.key not in self._rename_checked:
+                self._rename_checked.add(obs.entry.key)  # ask once, after the new value arrived a few times
+                self._suggest_rename(obs.entry)
         elif obs.action == "new":
             self._create(obs.entry)
-            self._suggest_rename(obs.entry)
         elif obs.action == "replace":
             self._remove_entity(obs.entry.key)
             self._create(obs.entry)
@@ -406,6 +422,7 @@ class Hub:
             self._update_pending_issue()
         elif obs.action == "limit":
             self.stats.limit_hits += 1
+            self.problems.add(problems.LIMIT, problems.Parts("", rec.room, rec.name, rec.code), line, now, detail=str(self.model.limit))
             self._limit_issue()
 
         if self.opts[OPT_EVENTS] and obs.action != "limit":
@@ -470,9 +487,56 @@ class Hub:
 
     @callback
     def _publish_stats(self, _now: Any = None) -> None:
+        if self._problems_shown != self.problems.version:
+            self._update_problem_issue()
+            self._stats_dirty = True
         if self._stats_dirty:
             self._stats_dirty = False
             async_dispatcher_send(self.hass, SIGNAL_STATS.format(self.entry_id))
+
+    # ---------- lines that we do not take
+
+    @property
+    def language(self) -> str:
+        return str(self.hass.config.language or "en")
+
+    @callback
+    def _expire_problems(self, _now: Any = None) -> None:
+        if self.problems.expire(time.time()):
+            self._publish_stats()
+
+    @callback
+    def _update_problem_issue(self) -> None:
+        """One Repairs issue with the list of objects whose lines we do not take. Gone when the list is empty.
+
+        Written again only when objects or reasons change (not for every repeated line).
+        """
+        self._problems_shown = self.problems.version
+        issue_id = f"problems_{self.entry_id}"
+        shown = self.problems.signature() if self.opts[OPT_PROBLEM_ISSUE] else ()
+        if shown == self._issue_shown:
+            return
+        self._issue_shown = shown
+        if not shown:
+            ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+            return
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            issue_id,
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="problems",
+            translation_placeholders={"count": str(len(self.problems)), "list": self.problems.summary(self.language)},
+        )
+
+    @callback
+    def _clear_rename_issues(self) -> None:
+        """Rename suggestions do not survive a restart. Before 0.2.5 the rule was too loose (false suggestions)."""
+        start = f"rename_{self.entry_id}_"
+        for domain, issue_id in list(ir.async_get(self.hass).issues):
+            if domain == DOMAIN and issue_id.startswith(start):
+                ir.async_delete_issue(self.hass, DOMAIN, issue_id)
 
     @callback
     def refresh_issues(self) -> None:
@@ -622,4 +686,5 @@ class Hub:
             "platforms": dict(platforms),
             "light_kinds": dict(kinds),
             "stats": self.stats.as_dict(),
+            "problems": self.problems.as_list("en"),
         }

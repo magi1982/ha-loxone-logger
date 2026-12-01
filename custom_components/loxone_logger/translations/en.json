@@ -40,7 +40,8 @@
           "orphan_auto_delete": "Delete orphaned values automatically",
           "entity_limit": "Maximum number of values",
           "alarm_armed_sensor": "Alarm: add an “armed” sensor",
-          "impulse_events": "NFC Code Touch: create events"
+          "impulse_events": "NFC Code Touch: create events",
+          "problem_issue": "Report lines that are not taken"
         },
         "data_description": {
           "allowed_source": "Recommended: the IP address of your Miniserver. Leave empty to accept every sender.",
@@ -52,7 +53,8 @@
           "orphan_auto_delete": "On: orphaned values are deleted without a question. Off (recommended): you select them in Repairs.",
           "entity_limit": "Protects Home Assistant against a flood of new names. Additional values are ignored and shown in Repairs.",
           "alarm_armed_sensor": "For the code AL.S (status of the burglar alarm). On: next to the status, a binary sensor shows on when the alarm is armed (with or without motion sensors). Use it in automations.",
-          "impulse_events": "For the codes NFC.As, NFC.Ad and NFC.Bell. On: each pulse creates an event entity and the event loxone_logger_impulse. For NFC.As, the event includes the user from NFC.Ula in the same room. Off: only the binary sensor stays."
+          "impulse_events": "For the codes NFC.As, NFC.Ad and NFC.Bell. On: each pulse creates an event entity and the event loxone_logger_impulse. For NFC.As, the event includes the user from NFC.Ula in the same room. Off: only the binary sensor stays.",
+          "problem_issue": "Show a Repairs message with the Loxone objects whose lines Home Assistant does not take (or takes without type), the reason and the solution. The message goes away when no such line arrived for 24 hours. The diagnostic sensor “Problems” always shows the list."
         }
       }
     },
@@ -93,6 +95,9 @@
           "armed_with_motion": "Armed with motion sensors",
           "armed_without_motion": "Armed without motion sensors"
         }
+      },
+      "problems": {
+        "name": "Problems"
       }
     },
     "binary_sensor": {
@@ -172,6 +177,10 @@
     "limit": {
       "title": "Loxone Logger: limit of {limit} values reached",
       "description": "New values are ignored. Increase the maximum number of values in the options, or delete values that you do not need."
+    },
+    "problems": {
+      "title": "Loxone lines are not taken",
+      "description": "Home Assistant does not take the lines of {count} Loxone objects, or takes them without type. Change the logger text in Loxone Config:\n\n{list}\n\nThe message goes away when no such line arrived for 24 hours. The diagnostic sensor “Problems” shows the full list."
     }
   }
 }

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
@@ -137,10 +138,19 @@ DIAGNOSTICS: tuple[DiagDesc, ...] = (
     DiagDesc("pending", lambda h: len(h.model.pending), lambda h: _names(list(h.model.pending.values()))),
     DiagDesc("orphans", lambda h: len(h.orphans), lambda h: _names(h.orphans)),
     DiagDesc("unknown_codes", lambda h: len(h.stats.unknown_codes), lambda h: {"codes": dict(h.stats.unknown_codes.most_common(20))}),
+    DiagDesc("problems", lambda h: len(h.problems), lambda h: {"objects": _problem_rows(h)}),
 )
 
 
+def _problem_rows(hub: Hub) -> list[dict[str, Any]]:
+    rows = hub.problems.as_list(hub.language)
+    for row in rows:
+        row["last_seen"] = datetime.fromtimestamp(row["last_seen"], UTC).isoformat(timespec="seconds")
+    return rows
+
+
 class DiagnosticSensor(SensorEntity):
+    _unrecorded_attributes = frozenset({"objects"})  # the problem list can be long: do not write it to the database
     _attr_has_entity_name = True
     _attr_should_poll = False
     _attr_entity_category = EntityCategory.DIAGNOSTIC

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "loxone_logger"
-VERSION = "0.2.4"
+VERSION = "0.2.5"
 PLATFORMS = ["binary_sensor", "event", "sensor"]
 
 # setup (entry.data)
@@ -23,6 +23,7 @@ OPT_ORPHAN_DELETE = "orphan_auto_delete"
 OPT_LIMIT = "entity_limit"
 OPT_ALARM_ARMED = "alarm_armed_sensor"  # AL.S: add a binary sensor "armed" next to the status
 OPT_IMPULSE_EVENTS = "impulse_events"  # NFC.As/Ad/Bell: event entity and `loxone_logger_impulse` event
+OPT_PROBLEM_ISSUE = "problem_issue"  # Repairs issue with the lines that we do not take
 
 DEFAULTS: dict[str, object] = {
     OPT_SOURCE: "",
@@ -35,6 +36,7 @@ DEFAULTS: dict[str, object] = {
     OPT_LIMIT: 1000,
     OPT_ALARM_ARMED: True,
     OPT_IMPULSE_EVENTS: True,
+    OPT_PROBLEM_ISSUE: False,  # off: the user did not want more Repairs; the sensor always shows the list
 }
 
 EVENT_RECEIVED = "loxone_logger_received"
@@ -49,6 +51,7 @@ STORAGE_VERSION = 1
 SAVE_DELAY = 60  # seconds; Home Assistant also writes on shutdown
 STATS_INTERVAL = 10  # seconds between updates of the diagnostic entities
 ORPHAN_CHECK_INTERVAL = 3600  # seconds
+PROBLEM_CHECK_INTERVAL = 600  # seconds: remove problems older than a day
 LAST_LINES = 50  # lines kept for diagnostics
 
 SIGNAL_STATS = "loxone_logger_stats_{}"  # format with entry_id

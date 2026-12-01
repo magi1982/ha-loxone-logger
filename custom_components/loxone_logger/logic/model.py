@@ -10,6 +10,7 @@ from .lineparser import Record
 DAY = 86_400.0
 DEFAULT_LIMIT = 1000
 RENAME_WINDOW = 7 * DAY  # an old value that went silent at most this long before a new one appeared
+RENAME_MIN_VALUES = 3  # the new value must have arrived this often (and the old one not once since) before we ask
 
 
 def _common_start(a: str, b: str) -> int:
@@ -37,6 +38,7 @@ class Entry:
     fixed_id: str | None = None
     last_raw: str | None = None
     unit: str | None = None
+    seen: int = 1  # how often the value arrived (counts up to RENAME_MIN_VALUES only)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -58,6 +60,7 @@ class Entry:
                 fixed_id=data.get("fixed_id"),
                 last_raw=data.get("last_raw"),
                 unit=data.get("unit"),
+                seen=int(data.get("seen", RENAME_MIN_VALUES)),  # stored before 0.2.5: no new rename check
             )
         except (KeyError, TypeError, ValueError):
             return None
@@ -91,6 +94,7 @@ class Model:
             entry.room, entry.name, entry.code, entry.platform = rec.room, rec.name, rec.code, spec.platform
             entry.last_seen, entry.last_raw = now, rec.raw
             entry.unit = rec.unit or entry.unit
+            entry.seen = min(entry.seen + 1, RENAME_MIN_VALUES)
             changed = self._learn(entry, rec, hint, learn_lights)
             return Observation("replace" if replace else "update", entry, changed)
         pend = self.pending.get(rec.key)
@@ -155,10 +159,12 @@ class Model:
     def rename_candidates(self, new: Entry) -> list[Entry]:
         """Old entries that may be the same object under an old room or name.
 
-        Rule: same code and platform, same room or same name, went silent before the new one appeared,
-        at most RENAME_WINDOW earlier. Never for values with a fixed id (their identity does not depend on names).
+        Rule: same room, same code and platform, other name. The old value went silent before the new one appeared
+        (at most RENAME_WINDOW earlier) and stayed silent while the new one arrived RENAME_MIN_VALUES times.
+        Never across rooms: many rooms use the same name (`Bewegung`, `CO2`), so that gave false suggestions.
+        Never for values with a fixed id (their identity does not depend on names).
         """
-        if new.fixed_id:
+        if new.fixed_id or new.seen < RENAME_MIN_VALUES:
             return []
         found = [
             e
@@ -167,7 +173,7 @@ class Model:
             and not e.fixed_id
             and e.code.casefold() == new.code.casefold()
             and e.platform == new.platform
-            and (e.room.casefold() == new.room.casefold() or e.name.casefold() == new.name.casefold())
+            and e.room.casefold() == new.room.casefold()
             and e.last_seen <= new.first_seen
             and new.first_seen - e.last_seen <= RENAME_WINDOW
         ]
