@@ -1,0 +1,29 @@
+[project]
+name = "ha-loxone-logger"
+version = "0.2.0"
+description = "Home Assistant integration: Loxone values through the Loxone UDP logger"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = []  # the logic uses the Python standard library only
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["custom_components/loxone_logger", "tools"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "N"]
+ignore = ["S101"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["logic"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "N802"]
+"tools/*" = ["S104"]
+
+[tool.bandit]
+exclude_dirs = ["tests"]

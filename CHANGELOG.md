@@ -1,0 +1,36 @@
+# Changelog
+
+All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
+
+## [0.2.0] – 2026-12-01
+Second version for tests. Not released.
+
+### Added
+- Code `AL.S` (status of the burglar alarm): an enum sensor with the states disarmed, armed with motion sensors and armed without motion sensors. An unknown value gives the state unknown.
+- Binary sensor “… armed” next to `AL.S` (on for 1 and 2). New option “Alarm: add an armed sensor” (default on).
+- Code `TXT` (also `XY.TXT`) for free text: the text can contain `;`, can be empty (shown as `–`) and is never read as a number. Control characters are removed; the length is limited to 255 characters.
+- NFC Code Touch: `NFC.Ula` (user, text), `NFC.As` (access granted), `NFC.Ad` (access denied), `NFC.Bell` (doorbell).
+- Event platform: each pulse of `NFC.As`, `NFC.Ad` and `NFC.Bell` creates an event on the entity “… event” and the bus event `loxone_logger_impulse`. For `NFC.As`, the user from `NFC.Ula` in the same room is added after 1 second. With two devices in one room, the `NFC.Ula` value with the same name start is used. New option “NFC Code Touch: create events” (default on).
+- Example lines for the new codes in `tools/send_lines.py`.
+
+### Changed
+- Docs: write one text with `<v>` in “Message on ON/analog change” and leave “Message on OFF” empty (tested: `<v>` also sends 0). `<v.1>` and `<v.2>` for decimals.
+- Docs: smart actuators send no colour through the logger. Use PyLoxone for lights on a lighting controller.
+- Switching off an option removes the extra entities of that option.
+
+## [0.1.0] – 2026-12-01
+First version for tests. Not released.
+
+### Added
+- UDP listener for the Loxone logger (`/dev/udp/<HA-IP>/<port>`), read only.
+- Line format `PREFIX;room;name;code;value[;#id]`. The parser finds the prefix anywhere in the line, so the Loxone header does not matter.
+- Values with `,` or `.` as decimal sign, units after the number (`21,5°C`), text values, UTF-8 with Windows-1252 fallback.
+- Mapping of Loxone codes (`Mo`, `P`, `Br`, `Dwc`, `Wa`, `Pos`, `Slat`, `Na`, `DI`, `DQ`, `Q`, `AI`, `AQ`, `Lc`) to binary sensors and sensors. Unknown codes become sensors; the unit selects the device class.
+- Lights (`Lc`): decoding of switch, dimmer, RGB (`B·10⁶ + G·10³ + R`) and tunable white (`2·10⁸ + brightness·10⁴ + Kelvin`); the light kind is learned from the values and never becomes less exact. Explicit kinds: `Lc.sw`, `Lc.dim`, `Lc.rgb`, `Lc.tw`. Shown as read-only sensor (brightness %) with colour and Kelvin attributes.
+- One device per room; new room devices go to the area with the same name (option).
+- Values and learned light kinds are stored and restored after a restart.
+- Repairs: confirm new values (option), delete orphaned values (selection), take over a renamed value (keeps entity ID and history), limit reached.
+- Options with descriptions: sender filter, create new values at once, learn light kinds, assign areas, event `loxone_logger_received`, orphan days, delete orphans automatically, maximum number of values.
+- Diagnostic sensors (received, rejected, ignored, last value, known, waiting, orphaned, unknown codes) and diagnostics download.
+- Tools: `tools/listen.py` (show what the logger sends) and `tools/send_lines.py` (send example lines).
+- CI: ruff, pytest, bandit, hassfest, HACS check, gitleaks; Dependabot for GitHub Actions.
