@@ -2,6 +2,22 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [0.2.0] – 2026-12-01
+Second version for tests. Not released.
+
+### Added
+- Code `AL.S` (status of the burglar alarm): an enum sensor with the states disarmed, armed with motion sensors and armed without motion sensors. An unknown value gives the state unknown.
+- Binary sensor “… armed” next to `AL.S` (on for 1 and 2). New option “Alarm: add an armed sensor” (default on).
+- Code `TXT` (also `XY.TXT`) for free text: the text can contain `;`, can be empty (shown as `–`) and is never read as a number. Control characters are removed; the length is limited to 255 characters.
+- NFC Code Touch: `NFC.Ula` (user, text), `NFC.As` (access granted), `NFC.Ad` (access denied), `NFC.Bell` (doorbell).
+- Event platform: each pulse of `NFC.As`, `NFC.Ad` and `NFC.Bell` creates an event on the entity “… event” and the bus event `loxone_logger_impulse`. For `NFC.As`, the user from `NFC.Ula` in the same room is added after 1 second. With two devices in one room, the `NFC.Ula` value with the same name start is used. New option “NFC Code Touch: create events” (default on).
+- Example lines for the new codes in `tools/send_lines.py`.
+
+### Changed
+- Docs: write one text with `<v>` in “Message on ON/analog change” and leave “Message on OFF” empty (tested: `<v>` also sends 0). `<v.1>` and `<v.2>` for decimals.
+- Docs: smart actuators send no colour through the logger. Use PyLoxone for lights on a lighting controller.
+- Switching off an option removes the extra entities of that option.
+
 ## [0.1.0] – 2026-12-01
 First version for tests. Not released.
 

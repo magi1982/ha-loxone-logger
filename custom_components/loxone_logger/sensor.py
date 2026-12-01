@@ -31,16 +31,23 @@ def _make(hub: Hub, entry: Entry) -> LoggerEntity:
     return LightValueSensor(hub, entry) if entry.platform == codes.LIGHT else ValueSensor(hub, entry)
 
 
+EMPTY_TEXT = "–"  # shown when a text value is empty (for example the alarm cause after the reset)
+
+
 class ValueSensor(LoggerEntity, SensorEntity):
-    """An analog or text value."""
+    """An analog value, a text value or a status with fixed states (enum)."""
 
     def __init__(self, hub: Hub, entry: Entry) -> None:
         spec, _hint = codes.lookup(entry.code, entry.unit)
+        self._spec = spec
         try:
             self._attr_device_class = SensorDeviceClass(spec.device_class) if spec.device_class else None
         except ValueError:
             self._attr_device_class = None
-        self._attr_native_unit_of_measurement = spec.unit or entry.unit
+        if spec.states is not None:
+            self._attr_options = list(spec.states)
+            self._attr_translation_key = spec.translation_key  # translates the states; the name stays the Loxone name
+        self._attr_native_unit_of_measurement = None if (spec.text or spec.states) else (spec.unit or entry.unit)
         state_class = spec.state_class
         if state_class is None and not spec.known and entry.unit:
             state_class = "measurement"  # unknown code with a unit: a measured number
@@ -51,7 +58,12 @@ class ValueSensor(LoggerEntity, SensorEntity):
         super().__init__(hub, entry)
 
     def _apply(self, entry: Entry) -> None:
-        if self._number is not None:
+        spec = self._spec
+        if spec.states is not None:
+            self._attr_native_value = codes.state_of(spec, self._number)  # unknown number → unknown state
+        elif spec.text:
+            self._attr_native_value = self._text or EMPTY_TEXT
+        elif self._number is not None:
             self._attr_native_value = self._number
         elif self._attr_native_unit_of_measurement or self._attr_device_class or self._attr_state_class:
             self._attr_native_value = None  # text where a number is expected

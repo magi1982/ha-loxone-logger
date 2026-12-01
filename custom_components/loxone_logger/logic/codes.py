@@ -6,6 +6,7 @@ Extend `CODES` when you need more abbreviations; unknown codes fall back to a pl
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 BINARY = "binary_sensor"
@@ -20,6 +21,16 @@ class Spec:
     unit: str | None = None
     state_class: str | None = None
     known: bool = True
+    # value 0, 1, 2 … → state key (translated in translations/*.json under `translation_key`)
+    states: tuple[str, ...] | None = None
+    translation_key: str | None = None
+    text: bool = False  # the value is free text: keep `;`, never read it as a number, allow empty text
+    impulse: str | None = None  # a short pulse: every value ≠ 0 is one event of this type
+    partner: str | None = None  # code (last part) of a text value in the same room that names the user of the pulse
+    armed: bool = False  # add a binary sensor "armed" (value > 0)
+
+
+ALARM_STATES = ("disarmed", "armed_with_motion", "armed_without_motion")
 
 
 # Keys are case-insensitive. Source: Loxone block inputs/outputs and hardware types.
@@ -46,6 +57,15 @@ CODES: dict[str, Spec] = {
     "aq": Spec(SENSOR, None, None, "measurement"),
     # light circuit – Lichtsteuerung output "Lc1…Lc18"
     "lc": Spec(LIGHT),
+    # free text – any text output; `XY.TXT` also works (the last part is used)
+    "txt": Spec(SENSOR, text=True),
+    # burglar alarm (Alarmanlage) output "S": 0 disarmed, 1 armed with motion sensors, 2 armed without
+    "al.s": Spec(SENSOR, "enum", states=ALARM_STATES, translation_key="alarm_status", armed=True),
+    # NFC Code Touch outputs
+    "nfc.ula": Spec(SENSOR, text=True),  # user of last authorization (tag, code or user name)
+    "nfc.as": Spec(BINARY, impulse="access_granted", partner="ula"),  # authentication successful
+    "nfc.ad": Spec(BINARY, impulse="access_denied"),  # authentication denied
+    "nfc.bell": Spec(BINARY, impulse="doorbell"),  # doorbell
 }
 
 # Explicit light kinds: `Lc.sw`, `Lc.dim`, `Lc.rgb`, `Lc.tw`
@@ -82,6 +102,24 @@ def lookup(code: str, unit: str | None = None) -> tuple[Spec, str | None]:
     if by_unit is not None and spec.platform == SENSOR and spec.device_class is None:
         return by_unit, None  # e.g. AI with "°C" → temperature
     return spec, None
+
+
+def is_text(code: str) -> bool:
+    """True when the code carries free text (see `Spec.text`)."""
+    return lookup(code)[0].text
+
+
+def code_base(code: str) -> str:
+    """Last part of a code in lower case: `NFC.Ula` → `ula`."""
+    return code.casefold().split(".")[-1]
+
+
+def state_of(spec: Spec, number: int | float | None) -> str | None:
+    """Translate a number into a state key of `spec.states`. None when the value is not a known state."""
+    if spec.states is None or number is None or not math.isfinite(number) or number != int(number):
+        return None
+    index = int(number)
+    return spec.states[index] if 0 <= index < len(spec.states) else None
 
 
 _TRUE_TEXT = {"on", "ein", "an", "true", "yes", "ja", "open", "offen", "auf"}

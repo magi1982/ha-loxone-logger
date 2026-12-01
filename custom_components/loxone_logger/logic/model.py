@@ -12,6 +12,15 @@ DEFAULT_LIMIT = 1000
 RENAME_WINDOW = 7 * DAY  # an old value that went silent at most this long before a new one appeared
 
 
+def _common_start(a: str, b: str) -> int:
+    n = 0
+    for x, y in zip(a, b, strict=False):
+        if x != y:
+            break
+        n += 1
+    return n
+
+
 @dataclass
 class Entry:
     """One value that Home Assistant knows (or that waits for confirmation)."""
@@ -116,6 +125,25 @@ class Model:
         if not entry.light_fixed and learn_lights and rec.number is not None:
             entry.light_kind = lights.learn(entry.light_kind, rec.number)
         return entry.light_kind != old
+
+    # ---------- pulses
+
+    def partner(self, entry: Entry) -> Entry | None:
+        """The text value that names the user of a pulse (for example `NFC.Ula` for `NFC.As`).
+
+        Rule: same room, code with the partner code as last part. With more than one candidate (two NFC Code Touch
+        in one room), the candidate whose name has the longest common start with the pulse name wins:
+        `Gate_Access_ok` → `Gate_Access_user`, not `Door_Access_user`.
+        """
+        spec, _hint = codes.lookup(entry.code)
+        if spec.partner is None:
+            return None
+        room = entry.room.casefold()
+        name = entry.name.casefold()
+        found = [e for e in self.entries.values() if e.room.casefold() == room and codes.code_base(e.code) == spec.partner]
+        if not found:
+            return None
+        return max(found, key=lambda e: (_common_start(e.name.casefold(), name), -len(e.name)))
 
     # ---------- maintenance
 

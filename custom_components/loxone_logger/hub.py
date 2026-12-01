@@ -20,7 +20,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.storage import Store
 
 from .const import (
@@ -28,11 +28,18 @@ from .const import (
     CONF_PREFIX,
     DEFAULTS,
     DOMAIN,
+    EVENT_IMPULSE,
     EVENT_RECEIVED,
+    EXTRA_ARMED,
+    EXTRA_EVENT,
+    EXTRA_PLATFORMS,
+    IMPULSE_DELAY,
     LAST_LINES,
+    OPT_ALARM_ARMED,
     OPT_ASSIGN_AREAS,
     OPT_AUTO_ADOPT,
     OPT_EVENTS,
+    OPT_IMPULSE_EVENTS,
     OPT_LEARN_LIGHTS,
     OPT_LIMIT,
     OPT_ORPHAN_DAYS,
@@ -119,7 +126,9 @@ class Hub:
         self.entities: dict[str, Any] = {}
         self.orphans: list[Entry] = []
         self._adders: dict[str, Callable[[list[Any]], None]] = {}
-        self._factories: dict[str, Callable[[Hub, Entry], Any]] = {}
+        self._factories: dict[str, Callable[[Hub, Entry], Any] | None] = {}
+        self._extra_factories: dict[str, Callable[[Hub, Entry], Any]] = {}  # suffix → factory
+        self._cancel_timers: list[Callable[[], None]] = []
         self._transport: asyncio.DatagramTransport | None = None
         self._stats_dirty = True
 
@@ -162,8 +171,22 @@ class Hub:
         self.entry.async_on_unload(async_track_time_interval(self.hass, self._check_orphans, timedelta(seconds=ORPHAN_CHECK_INTERVAL)))
         self._check_orphans()
         self._update_pending_issue()
+        self._cleanup_extras()
+
+    @callback
+    def _cleanup_extras(self) -> None:
+        """Remove extra entities that an option switched off (for example the "armed" sensor)."""
+        reg = er.async_get(self.hass)
+        for entry in self.model.entries.values():
+            wanted = set(self.extras_for(entry))
+            for suffix, eid in self._entity_ids(entry.key).items():
+                if suffix and suffix not in wanted:
+                    reg.async_remove(eid)
 
     async def async_stop(self) -> None:
+        for cancel in self._cancel_timers:
+            cancel()
+        self._cancel_timers.clear()
         if self._transport is not None:
             self._transport.close()
             self._transport = None
@@ -228,36 +251,77 @@ class Hub:
     # ---------- entities
 
     @callback
-    def register_platform(self, platform: str, add: Callable[[list[Any]], None], factory: Callable[[Hub, Entry], Any]) -> None:
-        """Called by a platform during setup: create the entities that are already known."""
+    def register_platform(
+        self,
+        platform: str,
+        add: Callable[[list[Any]], None],
+        factory: Callable[[Hub, Entry], Any] | None,
+        extras: dict[str, Callable[[Hub, Entry], Any]] | None = None,
+    ) -> None:
+        """Called by a platform during setup: create the entities that are already known.
+
+        `factory` creates the main entity of a value on this platform (None: the platform has no main entities).
+        `extras` creates additional entities, keyed by suffix (see `EXTRA_PLATFORMS`).
+        """
         self._adders[platform] = add
         self._factories[platform] = factory
+        self._extra_factories.update(extras or {})
         for entry in list(self.model.entries.values()):
-            if HA_PLATFORM.get(entry.platform) == platform:
-                self._create(entry)
+            self._create(entry)
+
+    def extras_for(self, entry: Entry) -> list[str]:
+        """Suffixes of the extra entities of a value. Options can switch them off."""
+        spec, _hint = codes.lookup(entry.code, entry.unit)
+        found = []
+        if spec.armed and self.opts[OPT_ALARM_ARMED]:
+            found.append(EXTRA_ARMED)
+        if spec.impulse and self.opts[OPT_IMPULSE_EVENTS]:
+            found.append(EXTRA_EVENT)
+        return found
 
     @callback
     def _create(self, entry: Entry) -> None:
+        """Create the main entity and the extra entities of a value, as far as their platforms are ready."""
         platform = HA_PLATFORM.get(entry.platform, "sensor")
-        add = self._adders.get(platform)
-        if add is None or entry.key in self.entities:
-            return  # the platform creates it when it registers
-        self.room_device(entry.room)
-        entity = self._factories[platform](self, entry)
-        self.entities[entry.key] = entity
-        add([entity])
+        factory = self._factories.get(platform)
+        if factory is not None and entry.key not in self.entities:
+            self.room_device(entry.room)
+            entity = factory(self, entry)
+            self.entities[entry.key] = entity
+            self._adders[platform]([entity])
+        for suffix in self.extras_for(entry):
+            ekey = f"{entry.key}|{suffix}"
+            extra_platform = EXTRA_PLATFORMS[suffix]
+            make = self._extra_factories.get(suffix)
+            if make is None or extra_platform not in self._adders or ekey in self.entities:
+                continue  # the platform creates it when it registers
+            self.room_device(entry.room)
+            entity = make(self, entry)
+            self.entities[ekey] = entity
+            self._adders[extra_platform]([entity])
+
+    def _own_entities(self, key: str) -> list[Any]:
+        return [e for k, e in self.entities.items() if k == key or k.startswith(f"{key}|")]
 
     @callback
-    def _entity_ids(self, key: str) -> list[str]:
+    def _entity_ids(self, key: str) -> dict[str, str]:
+        """unique-id suffix ("" for the main entity) → entity id, for every entity of a value."""
         reg = er.async_get(self.hass)
-        ids = [reg.async_get_entity_id(platform, DOMAIN, self.unique(key)) for platform in ("sensor", "binary_sensor")]
-        return [eid for eid in ids if eid]
+        found: dict[str, str] = {}
+        for platform in ("sensor", "binary_sensor"):
+            if eid := reg.async_get_entity_id(platform, DOMAIN, self.unique(key)):
+                found[""] = eid
+        for suffix, platform in EXTRA_PLATFORMS.items():
+            if eid := reg.async_get_entity_id(platform, DOMAIN, self.unique(f"{key}|{suffix}")):
+                found[suffix] = eid
+        return found
 
     @callback
     def _remove_entity(self, key: str) -> None:
-        self.entities.pop(key, None)
+        for k in [k for k in self.entities if k == key or k.startswith(f"{key}|")]:
+            self.entities.pop(k, None)
         reg = er.async_get(self.hass)
-        for eid in self._entity_ids(key):
+        for eid in self._entity_ids(key).values():
             reg.async_remove(eid)
 
     @callback
@@ -268,9 +332,10 @@ class Hub:
             return
         device = self.room_device(entry.room)
         reg = er.async_get(self.hass)
-        for eid in self._entity_ids(entry.key):
+        for eid in self._entity_ids(entry.key).values():
             reg.async_update_entity(eid, device_id=device.id)
-        entity.room_key = entry.room.casefold()
+        for own in self._own_entities(entry.key):
+            own.room_key = entry.room.casefold()
         self._cleanup_devices()
 
     # ---------- incoming data
@@ -310,7 +375,7 @@ class Hub:
 
         if obs.action == "update":
             self._move_room(obs.entry)
-            if (entity := self.entities.get(obs.entry.key)) is not None:
+            for entity in self._own_entities(obs.entry.key):
                 entity.update_from(obs.entry)
         elif obs.action == "new":
             self._create(obs.entry)
@@ -340,6 +405,49 @@ class Hub:
             )
         if obs.action != "limit":
             self._save_later()
+        if obs.action in ("update", "new", "replace"):
+            self._maybe_pulse(obs.entry, rec)
+
+    # ---------- pulses (NFC Code Touch)
+
+    @callback
+    def _maybe_pulse(self, entry: Entry, rec: Record) -> None:
+        """A pulse value ≠ 0 is one event. Wait a moment: Loxone may send the user text right after the pulse."""
+        spec, _hint = codes.lookup(rec.code, rec.unit)
+        if not spec.impulse or not self.opts[OPT_IMPULSE_EVENTS] or not codes.is_on(rec.number, rec.text):
+            return
+        key, event_type = entry.key, spec.impulse
+
+        @callback
+        def _fire(_now: Any) -> None:
+            if cancel in self._cancel_timers:
+                self._cancel_timers.remove(cancel)
+            self._fire_pulse(key, event_type)
+
+        cancel = async_call_later(self.hass, IMPULSE_DELAY, _fire)
+        self._cancel_timers.append(cancel)
+
+    @callback
+    def _fire_pulse(self, key: str, event_type: str) -> None:
+        entry = self.model.entries.get(key)
+        if entry is None:
+            return
+        partner = self.model.partner(entry)
+        user = (partner.last_raw or None) if partner is not None else None
+        self.hass.bus.async_fire(
+            EVENT_IMPULSE,
+            {
+                "entry_id": self.entry_id,
+                "key": entry.key,
+                "room": entry.room,
+                "name": entry.name,
+                "code": entry.code,
+                "type": event_type,
+                "user": user,
+            },
+        )
+        if (entity := self.entities.get(f"{key}|{EXTRA_EVENT}")) is not None:
+            entity.fire(event_type, {"user": user, "loxone_room": entry.room, "loxone_name": entry.name})
 
     @callback
     def _publish_stats(self, _now: Any = None) -> None:
@@ -377,11 +485,11 @@ class Hub:
         old_ids = self._entity_ids(old_key)
         if self.model.rename(old_key, new_key) is None:
             return False
-        self._remove_entity(new_key)  # the new duplicate goes away
+        self._remove_entity(new_key)  # the new duplicates go away
         ir.async_delete_issue(self.hass, DOMAIN, f"rename_{self.entry_id}_{_short(new_key)}")
         reg = er.async_get(self.hass)
-        for eid in old_ids:
-            reg.async_update_entity(eid, new_unique_id=self.unique(new_key))
+        for suffix, eid in old_ids.items():
+            reg.async_update_entity(eid, new_unique_id=self.unique(f"{new_key}|{suffix}" if suffix else new_key))
         await self.store.async_save(self._data())
         self.hass.async_create_task(self.hass.config_entries.async_reload(self.entry_id))
         return True

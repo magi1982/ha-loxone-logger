@@ -38,7 +38,9 @@
           "fire_events": "Für jeden Wert ein Ereignis senden",
           "orphan_days": "Verwaist nach",
           "orphan_auto_delete": "Verwaiste Werte automatisch löschen",
-          "entity_limit": "Höchstzahl der Werte"
+          "entity_limit": "Höchstzahl der Werte",
+          "alarm_armed_sensor": "Alarm: Sensor „scharf“ anlegen",
+          "impulse_events": "NFC Code Touch: Ereignisse anlegen"
         },
         "data_description": {
           "allowed_source": "Empfohlen: die IP-Adresse deines Miniservers. Leer lassen, um jeden Absender anzunehmen.",
@@ -48,7 +50,9 @@
           "fire_events": "Sendet das Ereignis loxone_logger_received mit Raum, Name, Kürzel und Wert. Nutze es unter Entwicklerwerkzeuge → Ereignisse, um die Daten zu sehen. Standardmässig aus, weil es viel Verkehr erzeugt.",
           "orphan_days": "Ein Wert, der so viele Tage nichts sendet, erscheint unter Reparaturen als verwaist. Auch Werte, die sich selten ändern (zum Beispiel ein Fensterkontakt), können verwaisen.",
           "orphan_auto_delete": "Ein: Verwaiste Werte werden ohne Rückfrage gelöscht. Aus (empfohlen): Du wählst sie unter Reparaturen aus.",
-          "entity_limit": "Schützt Home Assistant vor einer Flut neuer Namen. Weitere Werte werden ignoriert und unter Reparaturen gemeldet."
+          "entity_limit": "Schützt Home Assistant vor einer Flut neuer Namen. Weitere Werte werden ignoriert und unter Reparaturen gemeldet.",
+          "alarm_armed_sensor": "Für das Kürzel AL.S (Status der Alarmanlage). Ein: Neben dem Status zeigt ein Binärsensor „ein“, wenn die Alarmanlage scharf ist (mit oder ohne Bewegungsmelder). Nutze ihn in Automationen.",
+          "impulse_events": "Für die Kürzel NFC.As, NFC.Ad und NFC.Bell. Ein: Jeder Impuls erzeugt eine Ereignis-Entität und das Ereignis loxone_logger_impulse. Bei NFC.As enthält das Ereignis den Benutzer aus NFC.Ula im selben Raum. Aus: Nur der Binärsensor bleibt."
         }
       }
     },
@@ -58,14 +62,58 @@
   },
   "entity": {
     "sensor": {
-      "received": { "name": "Empfangene Werte" },
-      "rejected": { "name": "Verworfene Zeilen" },
-      "ignored_sender": { "name": "Ignorierte Datagramme" },
-      "last_value": { "name": "Letzter Wert" },
-      "values": { "name": "Bekannte Werte" },
-      "pending": { "name": "Wartende Werte" },
-      "orphans": { "name": "Verwaiste Werte" },
-      "unknown_codes": { "name": "Unbekannte Kürzel" }
+      "received": {
+        "name": "Empfangene Werte"
+      },
+      "rejected": {
+        "name": "Verworfene Zeilen"
+      },
+      "ignored_sender": {
+        "name": "Ignorierte Datagramme"
+      },
+      "last_value": {
+        "name": "Letzter Wert"
+      },
+      "values": {
+        "name": "Bekannte Werte"
+      },
+      "pending": {
+        "name": "Wartende Werte"
+      },
+      "orphans": {
+        "name": "Verwaiste Werte"
+      },
+      "unknown_codes": {
+        "name": "Unbekannte Kürzel"
+      },
+      "alarm_status": {
+        "name": "Alarmstatus",
+        "state": {
+          "disarmed": "Entschärft",
+          "armed_with_motion": "Aktiviert mit Bewegungsmeldern",
+          "armed_without_motion": "Aktiviert ohne Bewegungsmelder"
+        }
+      }
+    },
+    "binary_sensor": {
+      "armed": {
+        "name": "{name} scharf"
+      }
+    },
+    "event": {
+      "event": {
+        "name": "{name} Ereignis",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "access_granted": "Zutritt erlaubt",
+              "access_denied": "Zutritt abgelehnt",
+              "doorbell": "Klingel",
+              "pulse": "Impuls"
+            }
+          }
+        }
+      }
     }
   },
   "issues": {

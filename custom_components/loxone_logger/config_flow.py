@@ -18,9 +18,11 @@ from .const import (
     DEFAULT_PREFIX,
     DEFAULTS,
     DOMAIN,
+    OPT_ALARM_ARMED,
     OPT_ASSIGN_AREAS,
     OPT_AUTO_ADOPT,
     OPT_EVENTS,
+    OPT_IMPULSE_EVENTS,
     OPT_LEARN_LIGHTS,
     OPT_LIMIT,
     OPT_ORPHAN_DAYS,
@@ -117,6 +119,8 @@ class LoxoneLoggerOptionsFlow(config_entries.OptionsFlow):
                         OPT_ORPHAN_DAYS: int(user_input[OPT_ORPHAN_DAYS]),
                         OPT_ORPHAN_DELETE: bool(user_input[OPT_ORPHAN_DELETE]),
                         OPT_LIMIT: int(user_input[OPT_LIMIT]),
+                        OPT_ALARM_ARMED: bool(user_input[OPT_ALARM_ARMED]),
+                        OPT_IMPULSE_EVENTS: bool(user_input[OPT_IMPULSE_EVENTS]),
                     }
                 )
             current = {**current, **user_input}
@@ -136,6 +140,8 @@ class LoxoneLoggerOptionsFlow(config_entries.OptionsFlow):
                 vol.Required(OPT_ORPHAN_DAYS, default=current[OPT_ORPHAN_DAYS]): number(1, 365, "d"),
                 vol.Required(OPT_ORPHAN_DELETE, default=current[OPT_ORPHAN_DELETE]): bool,
                 vol.Required(OPT_LIMIT, default=current[OPT_LIMIT]): number(10, 5000),
+                vol.Required(OPT_ALARM_ARMED, default=current[OPT_ALARM_ARMED]): bool,
+                vol.Required(OPT_IMPULSE_EVENTS, default=current[OPT_IMPULSE_EVENTS]): bool,
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema, errors=errors)

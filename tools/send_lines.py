@@ -30,6 +30,15 @@ DEMO = [
     "HA;Garden;Note;Zz;Hello",
     "Miniserver 12:00:00;Logger HA;HA;Hall;Door;Dwc;0",
     "HA;Office;Motion;Mo;0",
+    "HA;Hall;Alarm_status;AL.S;1",
+    "HA;Hall;Alarm_cause;TXT;Motion Hall; Zone 2",
+    "HA;Entrance;Gate_Access_user;NFC.Ula;Tag A",
+    "HA;Entrance;Gate_Access_ok;NFC.As;1",
+    "HA;Entrance;Gate_Access_ok;NFC.As;0",
+    "HA;Entrance;Gate_Bell;NFC.Bell;1",
+    "HA;Entrance;Gate_Bell;NFC.Bell;0",
+    "HA;Hall;Alarm_cause;TXT;",
+    "HA;Hall;Alarm_status;AL.S;0",
 ]
 
 

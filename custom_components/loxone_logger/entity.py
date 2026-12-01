@@ -9,7 +9,7 @@ from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
 
-from .logic.lineparser import parse_value
+from .logic.lineparser import value_of
 from .logic.model import Entry
 
 if TYPE_CHECKING:
@@ -22,12 +22,21 @@ class LoggerEntity(Entity):
     _attr_has_entity_name = True
     _attr_should_poll = False
 
+    # Extra entities of one value (for example "armed" next to an alarm status) set a suffix. They get the
+    # unique id `<key>|<suffix>` and a translated name with the placeholder {name}.
+    suffix: str | None = None
+
     def __init__(self, hub: Hub, entry: Entry) -> None:
         self.hub = hub
         self.key = entry.key
         self.room_key = entry.room.casefold()
-        self._attr_unique_id = hub.unique(entry.key)
-        self._attr_name = entry.name
+        if self.suffix:
+            self._attr_unique_id = hub.unique(f"{entry.key}|{self.suffix}")
+            self._attr_translation_key = self.suffix
+            self._attr_translation_placeholders = {"name": entry.name}
+        else:
+            self._attr_unique_id = hub.unique(entry.key)
+            self._attr_name = entry.name
         self._attr_device_info = DeviceInfo(identifiers={hub.room_identifier(entry.room)})
         self._entry = entry
         self._number: int | float | None = None
@@ -39,7 +48,7 @@ class LoggerEntity(Entity):
         if entry.last_raw is None:
             self._number, self._text = None, None
         else:
-            self._number, self._text, _unit = parse_value(entry.last_raw)
+            self._number, self._text, _unit = value_of(entry.code, entry.last_raw)
         self._apply(entry)
 
     def _apply(self, entry: Entry) -> None:
@@ -47,7 +56,10 @@ class LoggerEntity(Entity):
 
     @callback
     def update_from(self, entry: Entry) -> None:
-        self._attr_name = entry.name
+        if self.suffix:
+            self._attr_translation_placeholders = {"name": entry.name}
+        else:
+            self._attr_name = entry.name
         self._read(entry)
         if self.hass is not None:
             self.async_write_ha_state()

@@ -26,14 +26,16 @@ The Miniserver sends only changes and keeps no connection open. The load is very
 2. Set **Logger address** to `/dev/udp/192.0.2.20/7000` (use the IP of your Home Assistant and your port).
 3. Select an object (for example a motion sensor, a dimmer channel or a relay) in the periphery tree.
 4. In the properties window, open **Logging/Mail/Call/Track** and select your logger.
-5. Write the text for the object:
-   - Digital value: text for ON `HA;Office;Motion;Mo;1`, text for OFF `HA;Office;Motion;Mo;0`.
-   - Analog value: `HA;Kitchen;Island;Lc;<v>`.
+5. Write **one** text into **Message on ON/analog change**, with `<v>` as the value: `HA;Office;Motion;Mo;<v>`.
+   Leave **Message on OFF** empty. With `<v>`, Loxone also sends the `0`. This works for digital and analog values.
+   For decimals, write `<v.1>` or `<v.2>` (for example a temperature: `HA;Office;Temp;AI;<v.1>`).
 6. Save the program to the Miniserver.
 
 Tip: select many objects and give them the logger in one step (mass change). The text must be different for each object.
 
-Use the object itself, not the input of a block. For lights, use the dimmer channel or relay that the light circuit drives.
+Use the object itself, not the input of a block. For lights, use the dimmer channel or relay that the light circuit drives. Some blocks (for example the burglar alarm or the NFC Code Touch) have their own logging field. If a block has none, connect its output to a memory flag and give the flag the logger.
+
+For pulses (`NFC.As`, `NFC.Ad`, `NFC.Bell`), set **Minimum time interval** to 0. Otherwise Loxone can drop the `0` after the pulse.
 
 ## Text scheme
 `PREFIX;room;name;code;value[;#id]`
@@ -64,9 +66,43 @@ Room and name together are the identity of a value. If you change them in Loxone
 | `Na` | Sensor | Number of lights on |
 | `AI`, `AQ` | Sensor | From the unit (°C, W, kWh …) |
 | `Lc`, `Lc.sw`, `Lc.dim`, `Lc.rgb`, `Lc.tw` | Light value (read only) | Brightness %, colour, Kelvin |
+| `TXT` (also `XY.TXT`) | Sensor (text) | Free text, may contain `;` |
+| `AL.S` | Sensor (status) + binary sensor “armed” | Burglar alarm status, see below |
+| `NFC.Ula` | Sensor (text) | NFC Code Touch: user of the last access |
+| `NFC.As`, `NFC.Ad`, `NFC.Bell` | Binary sensor + event | NFC Code Touch: access granted, access denied, doorbell |
 | other | Sensor | From the unit, else none |
 
 `LS.P` style codes (block prefix) are allowed: the integration tries `LS.P`, then `P`.
+
+## Burglar alarm and NFC Code Touch
+**Burglar alarm (`AL.S`).** Log the output `S` of the burglar alarm block: `HA;Hall;Alarm_status;AL.S;<v>`. The integration translates the value:
+
+| Value | State |
+|---|---|
+| 0 | Disarmed |
+| 1 | Armed with motion sensors |
+| 2 | Armed without motion sensors |
+
+An unknown value shows the state *unknown*. Next to the status, the binary sensor “… armed” is on for 1 and 2 (option).
+
+The plain code `S` is not the alarm: many blocks have an output `S` with another meaning. Always write `AL.S`.
+
+**Alarm cause (`TXT`).** Log the text output with the cause: `HA;Hall;Alarm_cause;TXT;<v>`. The text can contain `;`. An empty text shows `–`.
+
+**NFC Code Touch.** Log these four outputs (example with two devices in one room):
+
+| Output | Text |
+|---|---|
+| `As` access granted | `HA;Entrance;Gate_Access_ok;NFC.As;<v>` |
+| `Ula` user | `HA;Entrance;Gate_Access_user;NFC.Ula;<v>` |
+| `Ad` access denied | `HA;Entrance;Gate_Access_denied;NFC.Ad;<v>` |
+| `Bell` doorbell | `HA;Entrance;Gate_Bell;NFC.Bell;<v>` |
+
+Each pulse (value ≠ 0) creates one event on the event entity “… event” and the event `loxone_logger_impulse` (option). For `NFC.As`, the integration waits 1 second and adds the user from `NFC.Ula` in the same room. With two Code Touch devices in one room, it takes the `NFC.Ula` value whose name starts the same way (`Gate_…` → `Gate_…`). Use different name starts, for example `Gate_` and `Door_`.
+
+Loxone sends `Ula` only when the text changes. The pulse `As` is the trigger; `Ula` only gives the name. Only names of tags and codes arrive, never a code itself.
+
+Other outputs (`Cla`, `Tla`, `Unla`, `Uidla`, `Nlo`, `Nco`) are not necessary: Home Assistant adds the time itself.
 
 ## Lights
 Loxone sends one number per light circuit. The format depends on the light kind:
@@ -82,6 +118,8 @@ With the code `Lc`, the integration **learns** the kind from the values. The kin
 
 Version 0.1 shows a light as a read-only sensor: state = brightness in %, attributes `is_on`, `rgb_color`, `color_temp_kelvin`, `light_kind`.
 
+**Smart actuators send no colour through the logger.** Loxone codes the colour of a smart actuator internally; `<v>` gives only 0 or a scene number. For lights on a lighting controller, use PyLoxone with the option for LightControllerV2 subcontrols. Use the logger for values that are not in the visualisation.
+
 ## Options
 All options have a description in the dialog.
 
@@ -95,6 +133,8 @@ All options have a description in the dialog.
 | Orphaned after | 30 days | Values that send nothing for this time are shown in Repairs. |
 | Delete orphaned values automatically | off | On: no question. |
 | Maximum number of values | 1000 | Protection against a flood of new names. |
+| Alarm: add an “armed” sensor | on | Binary sensor next to `AL.S`. |
+| NFC Code Touch: create events | on | Event entity and event `loxone_logger_impulse` for `NFC.As`, `NFC.Ad`, `NFC.Bell`. |
 
 ## See the data that arrives
 - **Diagnostic sensors** on the device *Loxone Logger*: received values, rejected lines, ignored datagrams, last value, known/waiting/orphaned values, unknown codes.
@@ -148,14 +188,16 @@ Der Miniserver sendet nur Änderungen und hält keine Verbindung offen. Die Last
 2. **Logger Adresse** auf `/dev/udp/192.0.2.20/7000` setzen (IP deines Home Assistant und dein Port).
 3. Ein Objekt im Peripheriebaum wählen (zum Beispiel Bewegungsmelder, Dimmerkanal oder Relais).
 4. Im Eigenschaftenfenster **Logging/Mail/Call/Track** öffnen und deinen Logger wählen.
-5. Den Text für das Objekt schreiben:
-   - Digitalwert: Text bei EIN `HA;Buero;BWM;Mo;1`, Text bei AUS `HA;Buero;BWM;Mo;0`.
-   - Analogwert: `HA;Kueche;Insel;Lc;<v>`.
+5. **Einen** Text in **Meldung bei EIN/Analogänderung** schreiben, mit `<v>` als Wert: `HA;Buero;BWM;Mo;<v>`.
+   **Meldung bei AUS** leer lassen. Mit `<v>` sendet Loxone auch die `0`. Das gilt für Digital- und Analogwerte.
+   Für Nachkommastellen `<v.1>` oder `<v.2>` schreiben (zum Beispiel eine Temperatur: `HA;Buero;Temp;AI;<v.1>`).
 6. Das Programm in den Miniserver speichern.
 
 Tipp: Viele Objekte markieren und den Logger in einem Schritt zuweisen (Massenänderung). Der Text muss pro Objekt verschieden sein.
 
-Nimm das Objekt selbst, nicht den Eingang eines Bausteins. Für Lichter nimm den Dimmerkanal oder das Relais, das der Lichtkreis ansteuert.
+Nimm das Objekt selbst, nicht den Eingang eines Bausteins. Für Lichter nimm den Dimmerkanal oder das Relais, das der Lichtkreis ansteuert. Manche Bausteine (zum Beispiel Alarmanlage oder NFC Code Touch) haben ein eigenes Logging-Feld. Hat ein Baustein keines, verbinde seinen Ausgang mit einem Merker und gib dem Merker den Logger.
+
+Für Impulse (`NFC.As`, `NFC.Ad`, `NFC.Bell`) setze **Minimaler Zeitabstand** auf 0. Sonst kann Loxone die `0` nach dem Impuls verschlucken.
 
 ## Text-Schema
 `KENNUNG;Raum;Name;Kürzel;Wert[;#id]`
@@ -186,9 +228,43 @@ Raum und Name zusammen sind die Identität eines Werts. Änderst du sie in Loxon
 | `Na` | Sensor | Anzahl eingeschalteter Lichter |
 | `AI`, `AQ` | Sensor | Aus der Einheit (°C, W, kWh …) |
 | `Lc`, `Lc.sw`, `Lc.dim`, `Lc.rgb`, `Lc.tw` | Lichtwert (nur lesen) | Helligkeit %, Farbe, Kelvin |
+| `TXT` (auch `XY.TXT`) | Sensor (Text) | Freier Text, darf `;` enthalten |
+| `AL.S` | Sensor (Status) + Binärsensor „scharf“ | Status der Alarmanlage, siehe unten |
+| `NFC.Ula` | Sensor (Text) | NFC Code Touch: Benutzer des letzten Zutritts |
+| `NFC.As`, `NFC.Ad`, `NFC.Bell` | Binärsensor + Ereignis | NFC Code Touch: Zutritt erlaubt, Zutritt abgelehnt, Klingel |
 | andere | Sensor | Aus der Einheit, sonst keine |
 
 Kürzel mit Baustein-Präfix wie `LS.P` sind erlaubt: Die Integration prüft `LS.P`, dann `P`.
+
+## Alarmanlage und NFC Code Touch
+**Alarmanlage (`AL.S`).** Logge den Ausgang `S` des Bausteins Alarmanlage: `HA;Flur;Alarm_status;AL.S;<v>`. Die Integration übersetzt den Wert:
+
+| Wert | Zustand |
+|---|---|
+| 0 | Entschärft |
+| 1 | Aktiviert mit Bewegungsmeldern |
+| 2 | Aktiviert ohne Bewegungsmelder |
+
+Ein unbekannter Wert zeigt den Zustand *unbekannt*. Neben dem Status ist der Binärsensor „… scharf“ bei 1 und 2 ein (Option).
+
+Das Kürzel `S` allein ist nicht die Alarmanlage: Viele Bausteine haben einen Ausgang `S` mit anderer Bedeutung. Schreibe immer `AL.S`.
+
+**Alarmgrund (`TXT`).** Logge den Textausgang mit dem Grund: `HA;Flur;Alarm_grund;TXT;<v>`. Der Text darf `;` enthalten. Ein leerer Text zeigt `–`.
+
+**NFC Code Touch.** Logge diese vier Ausgänge (Beispiel mit zwei Geräten in einem Raum):
+
+| Ausgang | Text |
+|---|---|
+| `As` Zutritt erlaubt | `HA;Eingang;Tor_Zutritt_ok;NFC.As;<v>` |
+| `Ula` Benutzer | `HA;Eingang;Tor_Zutritt_Benutzer;NFC.Ula;<v>` |
+| `Ad` Zutritt abgelehnt | `HA;Eingang;Tor_Zutritt_abgelehnt;NFC.Ad;<v>` |
+| `Bell` Klingel | `HA;Eingang;Tor_Klingel;NFC.Bell;<v>` |
+
+Jeder Impuls (Wert ≠ 0) erzeugt ein Ereignis auf der Ereignis-Entität „… Ereignis“ und das Ereignis `loxone_logger_impulse` (Option). Bei `NFC.As` wartet die Integration 1 Sekunde und fügt den Benutzer aus `NFC.Ula` im selben Raum an. Bei zwei Code Touch in einem Raum nimmt sie den `NFC.Ula`-Wert, dessen Name gleich beginnt (`Tor_…` → `Tor_…`). Nimm verschiedene Namensanfänge, zum Beispiel `Tor_` und `Tuer_`.
+
+Loxone sendet `Ula` nur, wenn sich der Text ändert. Der Impuls `As` löst aus; `Ula` liefert nur den Namen. Es kommen nur Namen von Tags und Codes an, nie ein Code selbst.
+
+Andere Ausgänge (`Cla`, `Tla`, `Unla`, `Uidla`, `Nlo`, `Nco`) sind nicht nötig: Home Assistant ergänzt die Zeit selbst.
 
 ## Lichter
 Loxone sendet pro Lichtkreis eine Zahl. Das Format hängt von der Lichtart ab:
@@ -204,6 +280,8 @@ Mit dem Kürzel `Lc` **lernt** die Integration die Art aus den Werten. Die Art w
 
 Version 0.1 zeigt ein Licht als Sensor zum Lesen: Zustand = Helligkeit in %, Attribute `is_on`, `rgb_color`, `color_temp_kelvin`, `light_kind`.
 
+**Smart Aktoren senden über den Logger keine Farbe.** Loxone codiert die Farbe eines Smart Aktors intern; `<v>` liefert nur 0 oder eine Stimmungsnummer. Für Lichter an einer Lichtsteuerung nimm PyLoxone mit der Option für LightControllerV2-Unterkanäle. Nimm den Logger für Werte, die nicht in der Visualisierung sind.
+
 ## Optionen
 Alle Optionen haben im Dialog eine Beschreibung.
 
@@ -217,6 +295,8 @@ Alle Optionen haben im Dialog eine Beschreibung.
 | Verwaist nach | 30 Tage | Werte, die so lange nichts senden, erscheinen unter Reparaturen. |
 | Verwaiste Werte automatisch löschen | aus | Ein: ohne Rückfrage. |
 | Höchstzahl der Werte | 1000 | Schutz vor einer Flut neuer Namen. |
+| Alarm: Sensor „scharf“ anlegen | ein | Binärsensor neben `AL.S`. |
+| NFC Code Touch: Ereignisse anlegen | ein | Ereignis-Entität und Ereignis `loxone_logger_impulse` für `NFC.As`, `NFC.Ad`, `NFC.Bell`. |
 
 ## Ankommende Daten sehen
 - **Diagnose-Sensoren** am Gerät *Loxone Logger*: empfangene Werte, verworfene Zeilen, ignorierte Datagramme, letzter Wert, bekannte/wartende/verwaiste Werte, unbekannte Kürzel.

@@ -38,7 +38,9 @@
           "fire_events": "Send an event for every value",
           "orphan_days": "Orphaned after",
           "orphan_auto_delete": "Delete orphaned values automatically",
-          "entity_limit": "Maximum number of values"
+          "entity_limit": "Maximum number of values",
+          "alarm_armed_sensor": "Alarm: add an “armed” sensor",
+          "impulse_events": "NFC Code Touch: create events"
         },
         "data_description": {
           "allowed_source": "Recommended: the IP address of your Miniserver. Leave empty to accept every sender.",
@@ -48,7 +50,9 @@
           "fire_events": "Sends the event loxone_logger_received with room, name, code and value. Use it in Developer tools → Events to watch the data. Off by default because it causes much traffic.",
           "orphan_days": "A value that sends nothing for this number of days is shown as orphaned in Repairs. Values that change rarely (for example a window contact) can also become orphaned.",
           "orphan_auto_delete": "On: orphaned values are deleted without a question. Off (recommended): you select them in Repairs.",
-          "entity_limit": "Protects Home Assistant against a flood of new names. Additional values are ignored and shown in Repairs."
+          "entity_limit": "Protects Home Assistant against a flood of new names. Additional values are ignored and shown in Repairs.",
+          "alarm_armed_sensor": "For the code AL.S (status of the burglar alarm). On: next to the status, a binary sensor shows on when the alarm is armed (with or without motion sensors). Use it in automations.",
+          "impulse_events": "For the codes NFC.As, NFC.Ad and NFC.Bell. On: each pulse creates an event entity and the event loxone_logger_impulse. For NFC.As, the event includes the user from NFC.Ula in the same room. Off: only the binary sensor stays."
         }
       }
     },
@@ -58,14 +62,58 @@
   },
   "entity": {
     "sensor": {
-      "received": { "name": "Received values" },
-      "rejected": { "name": "Rejected lines" },
-      "ignored_sender": { "name": "Ignored datagrams" },
-      "last_value": { "name": "Last value" },
-      "values": { "name": "Known values" },
-      "pending": { "name": "Waiting values" },
-      "orphans": { "name": "Orphaned values" },
-      "unknown_codes": { "name": "Unknown codes" }
+      "received": {
+        "name": "Received values"
+      },
+      "rejected": {
+        "name": "Rejected lines"
+      },
+      "ignored_sender": {
+        "name": "Ignored datagrams"
+      },
+      "last_value": {
+        "name": "Last value"
+      },
+      "values": {
+        "name": "Known values"
+      },
+      "pending": {
+        "name": "Waiting values"
+      },
+      "orphans": {
+        "name": "Orphaned values"
+      },
+      "unknown_codes": {
+        "name": "Unknown codes"
+      },
+      "alarm_status": {
+        "name": "Alarm status",
+        "state": {
+          "disarmed": "Disarmed",
+          "armed_with_motion": "Armed with motion sensors",
+          "armed_without_motion": "Armed without motion sensors"
+        }
+      }
+    },
+    "binary_sensor": {
+      "armed": {
+        "name": "{name} armed"
+      }
+    },
+    "event": {
+      "event": {
+        "name": "{name} event",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "access_granted": "Access granted",
+              "access_denied": "Access denied",
+              "doorbell": "Doorbell",
+              "pulse": "Pulse"
+            }
+          }
+        }
+      }
     }
   },
   "issues": {

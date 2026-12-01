@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 DOMAIN = "loxone_logger"
-VERSION = "0.1.0"
-PLATFORMS = ["binary_sensor", "sensor"]
+VERSION = "0.2.0"
+PLATFORMS = ["binary_sensor", "event", "sensor"]
 
 # setup (entry.data)
 CONF_PORT = "port"
@@ -21,6 +21,8 @@ OPT_EVENTS = "fire_events"  # fire `loxone_logger_received` for every value
 OPT_ORPHAN_DAYS = "orphan_days"
 OPT_ORPHAN_DELETE = "orphan_auto_delete"
 OPT_LIMIT = "entity_limit"
+OPT_ALARM_ARMED = "alarm_armed_sensor"  # AL.S: add a binary sensor "armed" next to the status
+OPT_IMPULSE_EVENTS = "impulse_events"  # NFC.As/Ad/Bell: event entity and `loxone_logger_impulse` event
 
 DEFAULTS: dict[str, object] = {
     OPT_SOURCE: "",
@@ -31,9 +33,18 @@ DEFAULTS: dict[str, object] = {
     OPT_ORPHAN_DAYS: 30,
     OPT_ORPHAN_DELETE: False,
     OPT_LIMIT: 1000,
+    OPT_ALARM_ARMED: True,
+    OPT_IMPULSE_EVENTS: True,
 }
 
 EVENT_RECEIVED = "loxone_logger_received"
+EVENT_IMPULSE = "loxone_logger_impulse"
+IMPULSE_DELAY = 1.0  # seconds: wait for the user text (NFC.Ula) that Loxone may send after the pulse
+
+# extra entities of one value: suffix of the unique id → platform
+EXTRA_ARMED = "armed"
+EXTRA_EVENT = "event"
+EXTRA_PLATFORMS = {EXTRA_ARMED: "binary_sensor", EXTRA_EVENT: "event"}
 STORAGE_VERSION = 1
 SAVE_DELAY = 60  # seconds; Home Assistant also writes on shutdown
 STATS_INTERVAL = 10  # seconds between updates of the diagnostic entities

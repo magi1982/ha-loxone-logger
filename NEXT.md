@@ -1,6 +1,6 @@
 # NEXT – Loxone-Logger-Integration für Home Assistant (Arbeitstitel)
 
-Stand: 01.12.2026 · Status: **0.1.0 gebaut (Testversion, „mach es“ am 01.12.2026)** – Test mit echtem Logger steht aus
+Stand: 01.12.2026 · Status: **0.2.0 gebaut (Testversion, „mach es“ am 01.12.2026)** – erster Test mit echtem Logger gemacht, siehe unten
 
 ## Umgesetzt in 0.1.0
 - UDP-Empfänger, Parser (Kennung irgendwo in der Zeile, letzter Treffer zuerst), Kürzel-Tabelle, Einheit → Geräteklasse.
@@ -11,14 +11,30 @@ Stand: 01.12.2026 · Status: **0.1.0 gebaut (Testversion, „mach es“ am 01.12
 - Optionen mit Beschreibung, Diagnose-Sensoren, Diagnose-Download, Ereignis `loxone_logger_received`.
 - Werkzeuge `tools/listen.py`, `tools/send_lines.py`; CI mit ruff, pytest, bandit, hassfest, HACS, gitleaks.
 
-## Nach dem Test klären
-- Echtes Zeilenformat prüfen (Parser ist bewusst tolerant).
-- `<v>` oder `\v` in der Anleitung festlegen.
-- Format Smart Aktor RGBW und Air/Tree-Leuchten → ggf. eigene Dekodierung.
-- Umlaute: UTF-8 oder Windows-1252?
+## Umgesetzt in 0.2.0
+- `AL.S` (Alarmanlage, Ausgang `S`): Enum-Sensor 0 Entschärft · 1 Aktiviert mit BWM · 2 Aktiviert ohne BWM; dazu Binärsensor „… scharf“ (Option).
+- `TXT` / `XY.TXT`: freier Text, darf `;` enthalten und leer sein (`–`), wird nie als Zahl gelesen, Steuerzeichen raus, max. 255 Zeichen.
+- NFC Code Touch: `NFC.Ula` (Text), `NFC.As` / `NFC.Ad` / `NFC.Bell` (Binärsensor + Ereignis-Entität + Bus-Ereignis `loxone_logger_impulse`, Option). Bei `As` nach 1 s der Benutzer aus `Ula` im selben Raum (gleicher Namensanfang bei zwei Geräten).
+- Zusatz-Entitäten über Suffix in der unique_id (`<key>|armed`, `<key>|event`); Option aus → Zusatz-Entitäten werden entfernt; Umbenennung übernimmt auch die Zusatz-Entitäten.
 
-## Später (nicht in 0.1.0)
-- Lichter als echte `light`-Entitäten (steuerbar über Websocket/PyLoxone).
+## Ergebnisse vom ersten Test (01.12.2026, Beispieldaten)
+- Zeile: `<Datum Zeit>;<Objekt-Bezeichnung>;HA;Raum;Name;Mo;1` – Objekt-Bezeichnung kommt automatisch mit, kein Miniserver- oder Logger-Name. Parser passt.
+- `<v>` ist der offizielle Platzhalter und liefert bei Digitalwerten 1 und 0 → **ein** Text in „Meldung bei EIN/Analogänderung“ reicht.
+- `<v.1>`, `<v.2>` für Nachkommastellen; `<v.t>` Zeitdauer, `<v.u>` Datum/Uhrzeit.
+- **Smart Aktoren**: `<v>` liefert 0 bzw. eine Stimmungsnummer, keine Farbe → Lichter an Lichtsteuerungen über PyLoxone (Unterkanäle), Logger für nicht visualisierte Werte.
+
+## Nach dem Test klären
+- Dezimaltrenner bei `<v.1>` (Punkt oder Komma) – Parser kann beides.
+- RGB-Wert von Standard-Aktoren mit `<v>`: ganze Zahl oder Exponent? Sonst `<v.0>` empfehlen.
+- Umlaute: UTF-8 oder Windows-1252?
+- Was sendet `NFC.Ula` mit `<v>` genau, und kommt `Ula` vor oder nach `As`? (1 s Wartezeit ggf. anpassen)
+- Haben Alarm-Baustein und NFC Code Touch ein eigenes Logging-Feld, oder braucht es Merker?
+
+## Ideen für später
+- Taster als Ereignis (`DI` oder eigenes Kürzel) für „manuelle Bedienung“.
+- Briefkasten (MailBox-Baustein).
+
+## Später
 - UDP-Senden HA → Loxone, eigene Seite, Websocket-Teil.
 - Startwerte nach Neustart über Websocket holen.
 

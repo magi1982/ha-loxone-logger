@@ -45,9 +45,22 @@ def test_every_option_has_a_description():
 
 def test_diagnostic_sensors_are_translated():
     en = json.loads((COMP / "translations" / "en.json").read_text())
-    names = set(en["entity"]["sensor"])
+    names = set(en["entity"]["sensor"]) - {"alarm_status"}  # alarm_status translates the states of AL.S
     found = set(re.findall(r'DiagDesc\(\s*"([a-z_]+)"', (COMP / "sensor.py").read_text()))
     assert found and found == names
+
+
+def test_states_and_extra_entities_are_translated():
+    from logic import codes
+
+    en = json.loads((COMP / "translations" / "en.json").read_text())
+    for spec in codes.CODES.values():
+        if spec.states:
+            assert set(en["entity"]["sensor"][spec.translation_key]["state"]) == set(spec.states)
+        if spec.impulse:
+            assert spec.impulse in en["entity"]["event"]["event"]["state_attributes"]["event_type"]["state"]
+    assert "{name}" in en["entity"]["binary_sensor"]["armed"]["name"]
+    assert "{name}" in en["entity"]["event"]["event"]["name"]
 
 
 def test_logic_has_no_home_assistant_imports():
