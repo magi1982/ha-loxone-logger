@@ -62,7 +62,7 @@ Room and name together are the identity of a value. If you change them in Loxone
 | `Wa` | Binary sensor | Safety (wind alarm) |
 | `DI`, `DQ`, `Q` | Binary sensor | On/off |
 | `Br` | Sensor | Illuminance, lx |
-| `Pos`, `Slat` | Sensor | % |
+| `Pos`, `Slat` | Sensor | %. Loxone sends 0…1, Home Assistant shows 0…100 %. |
 | `Na` | Sensor | Number of lights on |
 | `AI`, `AQ` | Sensor | From the unit (°C, W, kWh …) |
 | `CO2` | Sensor | Carbon dioxide, ppm |
@@ -239,7 +239,7 @@ Raum und Name zusammen sind die Identität eines Werts. Änderst du sie in Loxon
 | `Wa` | Binärsensor | Sicherheit (Windalarm) |
 | `DI`, `DQ`, `Q` | Binärsensor | Ein/Aus |
 | `Br` | Sensor | Helligkeit, lx |
-| `Pos`, `Slat` | Sensor | % |
+| `Pos`, `Slat` | Sensor | %. Loxone sendet 0…1, Home Assistant zeigt 0…100 %. |
 | `Na` | Sensor | Anzahl eingeschalteter Lichter |
 | `AI`, `AQ` | Sensor | Aus der Einheit (°C, W, kWh …) |
 | `CO2` | Sensor | Kohlendioxid, ppm |

@@ -28,6 +28,7 @@ class Spec:
     impulse: str | None = None  # a short pulse: every value ≠ 0 is one event of this type
     partner: str | None = None  # code (last part) of a text value in the same room that names the user of the pulse
     armed: bool = False  # add a binary sensor "armed" (value > 0)
+    fraction: bool = False  # Loxone sends 0…1 (blinds, gates): show it as 0…100 %
 
 
 ALARM_STATES = ("disarmed", "armed_with_motion", "armed_without_motion")
@@ -45,8 +46,8 @@ CODES: dict[str, Spec] = {
     # wind alarm – Automatikbeschattung input "Wa"
     "wa": Spec(BINARY, "safety"),
     # shading position and slats in %
-    "pos": Spec(SENSOR, None, "%", "measurement"),
-    "slat": Spec(SENSOR, None, "%", "measurement"),
+    "pos": Spec(SENSOR, None, "%", "measurement", fraction=True),
+    "slat": Spec(SENSOR, None, "%", "measurement", fraction=True),
     # number of active lights – Licht Zentral output "Na"
     "na": Spec(SENSOR, None, None, "measurement"),
     # hardware types: digital in/out, analog in/out
@@ -107,6 +108,16 @@ def lookup(code: str, unit: str | None = None) -> tuple[Spec, str | None]:
     if by_unit is not None and spec.platform == SENSOR and spec.device_class is None:
         return by_unit, None  # e.g. AI with "°C" → temperature
     return spec, None
+
+
+def shown_number(spec: Spec, number: int | float | None) -> int | float | None:
+    """The number that Home Assistant shows. A position 0…1 becomes 0…100 %.
+
+    Values above 1 are already percent (someone sent 0…100): they stay as they are.
+    """
+    if number is None or not spec.fraction or not math.isfinite(number) or abs(number) > 1:
+        return number
+    return round(number * 100, 4)
 
 
 def is_text(code: str) -> bool:

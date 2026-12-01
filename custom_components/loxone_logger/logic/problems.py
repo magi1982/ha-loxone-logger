@@ -27,7 +27,7 @@ HINTS: dict[str, dict[str, str]] = {
             "Kürzel „{code}“ ist ungültig. "
             "Erlaubt: Buchstaben und Ziffern (AI, DI, Mo, TXT …) oder eine Einheit (°C, %, ppm, W, kW, kWh, V, A, lx)."
         ),
-        "bad_room": "Raum „{room}“ hat ungültige Zeichen. Nur Buchstaben, Ziffern, _ . - und keine Leerzeichen, z. B. Bad_OG.",
+        "bad_room": "Raum „{room}“ hat ungültige Zeichen. Nur Buchstaben, Ziffern, _ . - und keine Leerzeichen, z. B. Bad_1.",
         "bad_name": "Name „{name}“ hat ungültige Zeichen. Nur Buchstaben, Ziffern, _ . - und keine Leerzeichen, z. B. Luftfeuchte_Wand.",
         "too_few_fields": "Zu wenige Felder. Format: HA;Raum;Name;Kürzel;<v>",
         "too_many_fields": "Zu viele „;“. Ein Text mit „;“ geht nur mit dem Kürzel TXT.",

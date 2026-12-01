@@ -13,6 +13,14 @@ RENAME_WINDOW = 7 * DAY  # an old value that went silent at most this long befor
 RENAME_MIN_VALUES = 3  # the new value must have arrived this often (and the old one not once since) before we ask
 
 
+_AREA_CHARS = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss", " ": "", "_": "", "-": "", "&": "", "+": ""})
+
+
+def area_key(name: str) -> str:
+    """Compare a Loxone room with a Home Assistant area: `Office_Studio` = `Office & Studio`."""
+    return name.casefold().translate(_AREA_CHARS)
+
+
 def _common_start(a: str, b: str) -> int:
     n = 0
     for x, y in zip(a, b, strict=False):

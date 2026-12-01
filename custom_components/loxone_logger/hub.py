@@ -56,18 +56,14 @@ from .const import (
 )
 from .logic import codes, problems
 from .logic.lineparser import Record, Rejected, parse_datagram
-from .logic.model import RENAME_MIN_VALUES, Entry, Model
+from .logic.model import RENAME_MIN_VALUES, Entry, Model, area_key
 
 LOG = logging.getLogger(__package__)
 
 # model platform → Home Assistant platform (phase 1: lights are read-only sensors)
 HA_PLATFORM = {codes.SENSOR: "sensor", codes.LIGHT: "sensor", codes.BINARY: "binary_sensor"}
 
-_UMLAUTS = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss", " ": "", "_": "", "-": ""})
-
-
-def _norm(name: str) -> str:
-    return name.casefold().translate(_UMLAUTS)
+_norm = area_key
 
 
 def _short(text: str) -> str:

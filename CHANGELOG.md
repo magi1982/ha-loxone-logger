@@ -2,6 +2,11 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [0.2.7] – 2026-12-01
+### Fixed
+- `Pos` and `Slat` (blinds, gates): Loxone sends 0…1. The sensor now shows 0…100 % (0.5 → 50 %). A value above 1 is taken as percent already and stays as it is.
+- Area assignment: a room like `Office_Studio` now finds the area “Office & Studio” (“&” and “+” are ignored, like spaces and umlauts).
+
 ## [0.2.6] – 2026-12-01
 ### Changed
 - Rename suggestions are now an option and **off by default**. The logger sends only on change, so a value that does not change (for example a stable temperature) looked like a renamed one, even in the same room. With the option off, a renamed Loxone object becomes a new entity, and the old one shows up as orphaned later. All open rename suggestions are removed at start.

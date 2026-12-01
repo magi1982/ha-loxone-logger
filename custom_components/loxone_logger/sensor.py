@@ -65,7 +65,7 @@ class ValueSensor(LoggerEntity, SensorEntity):
         elif spec.text:
             self._attr_native_value = self._text or EMPTY_TEXT
         elif self._number is not None:
-            self._attr_native_value = self._number
+            self._attr_native_value = codes.shown_number(spec, self._number)
         elif self._attr_native_unit_of_measurement or self._attr_device_class or self._attr_state_class:
             self._attr_native_value = None  # text where a number is expected
         else:
