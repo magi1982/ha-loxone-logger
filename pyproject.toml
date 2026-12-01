@@ -1,6 +1,6 @@
 [project]
 name = "ha-loxone-logger"
-version = "0.2.2"
+version = "0.2.3"
 description = "Home Assistant integration: Loxone values through the Loxone UDP logger"
 requires-python = ">=3.12"
 license = { text = "MIT" }

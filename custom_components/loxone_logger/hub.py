@@ -227,7 +227,7 @@ class Hub:
         ident = self.room_identifier(room)
         existing = self._get_device(reg, ident)
         if existing is not None:
-            return existing
+            return self._assign_area(reg, existing, room)
         link: dict[str, Any]
         if hasattr(reg, "async_get_device_by_identifier") and self._hub_device_id:
             link = {"via_device_id": self._hub_device_id}  # Home Assistant 2026.8+
@@ -241,6 +241,11 @@ class Hub:
             model="Logger values",
             **link,
         )
+        return self._assign_area(reg, device, room)
+
+    @callback
+    def _assign_area(self, reg: dr.DeviceRegistry, device: dr.DeviceEntry, room: str) -> dr.DeviceEntry:
+        """Put a room device without area into the area with the same name. A device with an area never changes."""
         if self.opts[OPT_ASSIGN_AREAS] and device.area_id is None and (area := self._find_area(room)) is not None:
             device = reg.async_update_device(device.id, area_id=area.id) or device  # AreaEntry has `id`, not `area_id`
         return device

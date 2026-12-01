@@ -2,6 +2,10 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [0.2.3] – 2026-12-01
+### Fixed
+- Room devices that were created by 0.2.1 (before the area fix) stayed without area. The integration now also gives an existing room device without area the area with the same name. A device that has an area never changes.
+
 ## [0.2.2] – 2026-12-01
 First numbered release.
 
