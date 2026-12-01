@@ -2,6 +2,11 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [0.2.2] – 2026-12-01
+### Fixed
+- No entity was created when a room matched an area: the code read `area.area_id`, but an area entry has `id`. The values were known (diagnostics showed them), but the room devices stayed empty. After the update, the integration creates the missing entities at start.
+- Device registry: use `async_get_device_by_identifier` and `via_device_id` on Home Assistant 2026.8 and newer (the old calls are deprecated and stop working in 2027.8). Older versions keep the old calls.
+
 ## [0.2.1] – 2026-12-01
 ### Fixed
 - The options dialog did not open ("Config flow could not be loaded: 400: Bad Request"). A number field got an empty unit, and Home Assistant rejected the form. The unit is now set only when there is one.

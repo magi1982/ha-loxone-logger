@@ -106,3 +106,10 @@ def test_number_selectors_get_no_empty_unit():
         if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "NumberSelectorConfig":
             for kw in node.keywords:
                 assert kw.arg != "unit_of_measurement", "set the unit only when it is not None"
+
+
+def test_area_entry_uses_id():
+    # AreaEntry has `id`, not `area_id` (bug in 0.2.1: no entity was created when a matching area existed)
+    src = (COMP / "hub.py").read_text()
+    assert "area.area_id" not in src
+    assert "via_device=self.hub_identifier" not in src or "via_device_id" in src

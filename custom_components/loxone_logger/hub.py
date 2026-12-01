@@ -131,6 +131,7 @@ class Hub:
         self._cancel_timers: list[Callable[[], None]] = []
         self._transport: asyncio.DatagramTransport | None = None
         self._stats_dirty = True
+        self._hub_device_id: str | None = None
 
     # ---------- identities
 
@@ -203,7 +204,7 @@ class Hub:
 
     @callback
     def ensure_hub_device(self) -> None:
-        dr.async_get(self.hass).async_get_or_create(
+        device = dr.async_get(self.hass).async_get_or_create(
             config_entry_id=self.entry_id,
             identifiers={self.hub_identifier},
             name=self.entry.title,
@@ -211,24 +212,37 @@ class Hub:
             model="UDP logger receiver",
             entry_type=dr.DeviceEntryType.SERVICE,
         )
+        self._hub_device_id = device.id
+
+    @callback
+    def _get_device(self, reg: dr.DeviceRegistry, ident: tuple[str, str]) -> dr.DeviceEntry | None:
+        """Find a device of this config entry. Home Assistant 2026.8+ scopes identifiers to the config entry."""
+        if hasattr(reg, "async_get_device_by_identifier"):
+            return reg.async_get_device_by_identifier(ident, self.entry_id)
+        return reg.async_get_device(identifiers={ident})  # older Home Assistant
 
     @callback
     def room_device(self, room: str) -> dr.DeviceEntry:
         reg = dr.async_get(self.hass)
         ident = self.room_identifier(room)
-        existing = reg.async_get_device(identifiers={ident})
+        existing = self._get_device(reg, ident)
         if existing is not None:
             return existing
+        link: dict[str, Any]
+        if hasattr(reg, "async_get_device_by_identifier") and self._hub_device_id:
+            link = {"via_device_id": self._hub_device_id}  # Home Assistant 2026.8+
+        else:
+            link = {"via_device": self.hub_identifier}  # older Home Assistant
         device = reg.async_get_or_create(
             config_entry_id=self.entry_id,
             identifiers={ident},
             name=room,
             manufacturer="Loxone",
             model="Logger values",
-            via_device=self.hub_identifier,
+            **link,
         )
         if self.opts[OPT_ASSIGN_AREAS] and device.area_id is None and (area := self._find_area(room)) is not None:
-            device = reg.async_update_device(device.id, area_id=area.area_id) or device
+            device = reg.async_update_device(device.id, area_id=area.id) or device  # AreaEntry has `id`, not `area_id`
         return device
 
     @callback
