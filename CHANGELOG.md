@@ -3,6 +3,11 @@
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
 ## [0.2.2] – 2026-12-01
+First numbered release.
+
+### Added
+- Release workflow: a pushed tag `vX.Y.Z` creates a GitHub release with the notes from this file. The Marketplace then shows version numbers instead of commit IDs.
+
 ### Fixed
 - No entity was created when a room matched an area: the code read `area.area_id`, but an area entry has `id`. The values were known (diagnostics showed them), but the room devices stayed empty. After the update, the integration creates the missing entities at start.
 - Device registry: use `async_get_device_by_identifier` and `via_device_id` on Home Assistant 2026.8 and newer (the old calls are deprecated and stop working in 2027.8). Older versions keep the old calls.

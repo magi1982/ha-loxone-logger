@@ -113,3 +113,14 @@ def test_area_entry_uses_id():
     src = (COMP / "hub.py").read_text()
     assert "area.area_id" not in src
     assert "via_device=self.hub_identifier" not in src or "via_device_id" in src
+
+
+def test_release_notes_cover_untagged_versions():
+    import release_notes
+
+    text = (ROOT / "CHANGELOG.md").read_text()
+    manifest = json.loads((COMP / "manifest.json").read_text())["version"]
+    out = release_notes.notes(text, manifest)
+    assert out.startswith(f"## [{manifest}]")
+    assert "## [0.1.0]" in out  # first release: all sections
+    assert "## [0.1.0]" not in release_notes.notes(text, "0.2.0", "0.1.0")
