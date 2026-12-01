@@ -137,6 +137,7 @@ All options have a description in the dialog.
 | Maximum number of values | 1000 | Protection against a flood of new names. |
 | Alarm: add an “armed” sensor | on | Binary sensor next to `AL.S`. |
 | NFC Code Touch: create events | on | Event entity and event `loxone_logger_impulse` for `NFC.As`, `NFC.Ad`, `NFC.Bell`. |
+| Suggest renames | off | On: Repairs suggests to keep the old entity when a value in the same room seems renamed. Off is recommended: the logger sends only on change, so suggestions can be wrong. |
 | Report lines that are not taken | off | Repairs message with object, reason and solution. Goes away after 24 hours without such a line. |
 
 ## See the data that arrives
@@ -313,6 +314,7 @@ Alle Optionen haben im Dialog eine Beschreibung.
 | Höchstzahl der Werte | 1000 | Schutz vor einer Flut neuer Namen. |
 | Alarm: Sensor „scharf“ anlegen | ein | Binärsensor neben `AL.S`. |
 | NFC Code Touch: Ereignisse anlegen | ein | Ereignis-Entität und Ereignis `loxone_logger_impulse` für `NFC.As`, `NFC.Ad`, `NFC.Bell`. |
+| Umbenennungen vorschlagen | aus | Ein: Reparaturen schlägt vor, die alte Entität zu behalten, wenn ein Wert im selben Raum umbenannt scheint. Aus ist empfohlen: Der Logger sendet nur bei Änderung, darum können Vorschläge falsch sein. |
 | Nicht angenommene Zeilen melden | aus | Reparatur-Meldung mit Objekt, Grund und Lösung. Verschwindet nach 24 Stunden ohne solche Zeile. |
 
 ## Ankommende Daten sehen

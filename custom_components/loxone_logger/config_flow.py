@@ -28,6 +28,7 @@ from .const import (
     OPT_ORPHAN_DAYS,
     OPT_ORPHAN_DELETE,
     OPT_PROBLEM_ISSUE,
+    OPT_RENAME_SUGGEST,
     OPT_SOURCE,
 )
 from .logic.lineparser import PREFIX_RE
@@ -123,6 +124,7 @@ class LoxoneLoggerOptionsFlow(config_entries.OptionsFlow):
                         OPT_ALARM_ARMED: bool(user_input[OPT_ALARM_ARMED]),
                         OPT_IMPULSE_EVENTS: bool(user_input[OPT_IMPULSE_EVENTS]),
                         OPT_PROBLEM_ISSUE: bool(user_input[OPT_PROBLEM_ISSUE]),
+                        OPT_RENAME_SUGGEST: bool(user_input[OPT_RENAME_SUGGEST]),
                     }
                 )
             current = {**current, **user_input}
@@ -148,6 +150,7 @@ class LoxoneLoggerOptionsFlow(config_entries.OptionsFlow):
                 vol.Required(OPT_ALARM_ARMED, default=current[OPT_ALARM_ARMED]): bool,
                 vol.Required(OPT_IMPULSE_EVENTS, default=current[OPT_IMPULSE_EVENTS]): bool,
                 vol.Required(OPT_PROBLEM_ISSUE, default=current[OPT_PROBLEM_ISSUE]): bool,
+                vol.Required(OPT_RENAME_SUGGEST, default=current[OPT_RENAME_SUGGEST]): bool,
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema, errors=errors)

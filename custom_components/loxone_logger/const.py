@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "loxone_logger"
-VERSION = "0.2.5"
+VERSION = "0.2.6"
 PLATFORMS = ["binary_sensor", "event", "sensor"]
 
 # setup (entry.data)
@@ -24,6 +24,7 @@ OPT_LIMIT = "entity_limit"
 OPT_ALARM_ARMED = "alarm_armed_sensor"  # AL.S: add a binary sensor "armed" next to the status
 OPT_IMPULSE_EVENTS = "impulse_events"  # NFC.As/Ad/Bell: event entity and `loxone_logger_impulse` event
 OPT_PROBLEM_ISSUE = "problem_issue"  # Repairs issue with the lines that we do not take
+OPT_RENAME_SUGGEST = "rename_suggest"  # suggest in Repairs that a new value is a renamed old one
 
 DEFAULTS: dict[str, object] = {
     OPT_SOURCE: "",
@@ -37,6 +38,8 @@ DEFAULTS: dict[str, object] = {
     OPT_ALARM_ARMED: True,
     OPT_IMPULSE_EVENTS: True,
     OPT_PROBLEM_ISSUE: False,  # off: the user did not want more Repairs; the sensor always shows the list
+    # off: the logger sends only on change, so a quiet value often looks like a renamed one (false suggestions)
+    OPT_RENAME_SUGGEST: False,
 }
 
 EVENT_RECEIVED = "loxone_logger_received"

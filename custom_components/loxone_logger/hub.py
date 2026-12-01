@@ -45,6 +45,7 @@ from .const import (
     OPT_ORPHAN_DAYS,
     OPT_ORPHAN_DELETE,
     OPT_PROBLEM_ISSUE,
+    OPT_RENAME_SUGGEST,
     OPT_SOURCE,
     ORPHAN_CHECK_INTERVAL,
     PROBLEM_CHECK_INTERVAL,
@@ -532,7 +533,7 @@ class Hub:
 
     @callback
     def _clear_rename_issues(self) -> None:
-        """Rename suggestions do not survive a restart. Before 0.2.5 the rule was too loose (false suggestions)."""
+        """Rename suggestions do not survive a restart (and the option may be off). Before 0.2.5 the rule was too loose."""
         start = f"rename_{self.entry_id}_"
         for domain, issue_id in list(ir.async_get(self.hass).issues):
             if domain == DOMAIN and issue_id.startswith(start):
@@ -548,6 +549,8 @@ class Hub:
 
     @callback
     def _suggest_rename(self, new: Entry) -> None:
+        if not self.opts[OPT_RENAME_SUGGEST]:
+            return
         candidates = self.model.rename_candidates(new)
         if not candidates:
             return

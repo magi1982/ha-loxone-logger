@@ -2,6 +2,10 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [0.2.6] – 2026-12-01
+### Changed
+- Rename suggestions are now an option and **off by default**. The logger sends only on change, so a value that does not change (for example a stable temperature) looked like a renamed one, even in the same room. With the option off, a renamed Loxone object becomes a new entity, and the old one shows up as orphaned later. All open rename suggestions are removed at start.
+
 ## [0.2.5] – 2026-12-01
 ### Added
 - Diagnostic sensor “Problems”: lists every Loxone object whose lines Home Assistant does not take (or takes without type), with reason, count, last line and solution (in German or English). A good line from the object removes it; problems older than 24 hours go away. The list is not written to the database.

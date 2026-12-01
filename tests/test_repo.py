@@ -124,3 +124,13 @@ def test_release_notes_cover_untagged_versions():
     assert out.startswith(f"## [{manifest}]")
     assert "## [0.1.0]" in out  # first release: all sections
     assert "## [0.1.0]" not in release_notes.notes(text, "0.2.0", "0.1.0")
+
+
+def test_noisy_repairs_are_off_by_default():
+    """The user did not want a stream of Repairs: rename suggestions and the problem message are opt-in."""
+    src = (COMP / "const.py").read_text(encoding="utf-8")
+    assert re.search(r"OPT_RENAME_SUGGEST:\s*False", src)
+    assert re.search(r"OPT_PROBLEM_ISSUE:\s*False", src)
+    hub = (COMP / "hub.py").read_text(encoding="utf-8")
+    body = hub.split("def _suggest_rename", 1)[1].split("\n    def ", 1)[0]
+    assert "if not self.opts[OPT_RENAME_SUGGEST]" in body

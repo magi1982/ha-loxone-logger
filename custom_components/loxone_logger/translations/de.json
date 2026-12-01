@@ -41,7 +41,8 @@
           "entity_limit": "Höchstzahl der Werte",
           "alarm_armed_sensor": "Alarm: Sensor „scharf“ anlegen",
           "impulse_events": "NFC Code Touch: Ereignisse anlegen",
-          "problem_issue": "Nicht angenommene Zeilen melden"
+          "problem_issue": "Nicht angenommene Zeilen melden",
+          "rename_suggest": "Umbenennungen vorschlagen"
         },
         "data_description": {
           "allowed_source": "Empfohlen: die IP-Adresse deines Miniservers. Leer lassen, um jeden Absender anzunehmen.",
@@ -54,7 +55,8 @@
           "entity_limit": "Schützt Home Assistant vor einer Flut neuer Namen. Weitere Werte werden ignoriert und unter Reparaturen gemeldet.",
           "alarm_armed_sensor": "Für das Kürzel AL.S (Status der Alarmanlage). Ein: Neben dem Status zeigt ein Binärsensor „ein“, wenn die Alarmanlage scharf ist (mit oder ohne Bewegungsmelder). Nutze ihn in Automationen.",
           "impulse_events": "Für die Kürzel NFC.As, NFC.Ad und NFC.Bell. Ein: Jeder Impuls erzeugt eine Ereignis-Entität und das Ereignis loxone_logger_impulse. Bei NFC.As enthält das Ereignis den Benutzer aus NFC.Ula im selben Raum. Aus: Nur der Binärsensor bleibt.",
-          "problem_issue": "Zeigt eine Reparatur-Meldung mit den Loxone-Objekten, deren Zeilen Home Assistant nicht annimmt (oder ohne Typ annimmt), mit Grund und Lösung. Die Meldung verschwindet, wenn 24 Stunden lang keine solche Zeile mehr kam. Der Diagnose-Sensor „Probleme“ zeigt die Liste immer."
+          "problem_issue": "Zeigt eine Reparatur-Meldung mit den Loxone-Objekten, deren Zeilen Home Assistant nicht annimmt (oder ohne Typ annimmt), mit Grund und Lösung. Die Meldung verschwindet, wenn 24 Stunden lang keine solche Zeile mehr kam. Der Diagnose-Sensor „Probleme“ zeigt die Liste immer.",
+          "rename_suggest": "Aus (empfohlen): Ein umbenanntes Loxone-Objekt wird eine neue Entität; die alte erscheint später als verwaist. Ein: Reparaturen schlägt vor, die alte Entität zu behalten, wenn im selben Raum ein neuer Wert kommt und ein alter still bleibt. Der Logger sendet nur bei Änderung, darum kann das falsche Vorschläge geben."
         }
       }
     },

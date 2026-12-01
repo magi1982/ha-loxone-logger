@@ -41,7 +41,8 @@
           "entity_limit": "Maximum number of values",
           "alarm_armed_sensor": "Alarm: add an “armed” sensor",
           "impulse_events": "NFC Code Touch: create events",
-          "problem_issue": "Report lines that are not taken"
+          "problem_issue": "Report lines that are not taken",
+          "rename_suggest": "Suggest renames"
         },
         "data_description": {
           "allowed_source": "Recommended: the IP address of your Miniserver. Leave empty to accept every sender.",
@@ -54,7 +55,8 @@
           "entity_limit": "Protects Home Assistant against a flood of new names. Additional values are ignored and shown in Repairs.",
           "alarm_armed_sensor": "For the code AL.S (status of the burglar alarm). On: next to the status, a binary sensor shows on when the alarm is armed (with or without motion sensors). Use it in automations.",
           "impulse_events": "For the codes NFC.As, NFC.Ad and NFC.Bell. On: each pulse creates an event entity and the event loxone_logger_impulse. For NFC.As, the event includes the user from NFC.Ula in the same room. Off: only the binary sensor stays.",
-          "problem_issue": "Show a Repairs message with the Loxone objects whose lines Home Assistant does not take (or takes without type), the reason and the solution. The message goes away when no such line arrived for 24 hours. The diagnostic sensor “Problems” always shows the list."
+          "problem_issue": "Show a Repairs message with the Loxone objects whose lines Home Assistant does not take (or takes without type), the reason and the solution. The message goes away when no such line arrived for 24 hours. The diagnostic sensor “Problems” always shows the list.",
+          "rename_suggest": "Off (recommended): a renamed Loxone object becomes a new entity; the old one shows up as orphaned later. On: Repairs suggests to keep the old entity when a new value in the same room appears while an old one stays silent. The logger sends only on change, so this can give wrong suggestions."
         }
       }
     },
