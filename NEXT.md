@@ -48,6 +48,11 @@ Problem: Abgewiesene Zeilen sieht man heute nur als Zahl (`Verworfene Zeilen`, G
 ## Ideen für später
 - Taster als Ereignis (`DI` oder eigenes Kürzel) für „manuelle Bedienung“.
 - Briefkasten (MailBox-Baustein).
+- **Fehler:** Löscht man eine einzelne Entität in HA, behält die Integration den gespeicherten Wert. Der alte Wert
+  bleibt so Partner für Zutritt/Klingel (Benutzer) und die Entität kommt nach einem Neustart zurück.
+  Idee: auf das Löschen im Entitäts-Register reagieren und den Wert vergessen (wie `remove_room_device`). Test dazu.
+- Klingel bleibt auf „On“, wenn die „0“ nicht kommt. Idee: Impulse (`NFC.Bell`, `NFC.As`) nach ein paar Sekunden
+  selbst auf „Off“ setzen (Option mit Beschreibung).
 
 ## Später
 - UDP-Senden HA → Loxone, eigene Seite, Websocket-Teil.
