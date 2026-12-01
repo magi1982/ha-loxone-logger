@@ -97,3 +97,12 @@ def test_translations_contain_no_html():
     # hassfest rejects strings that look like HTML, e.g. "<port>"
     for path in (COMP / "translations").glob("*.json"):
         assert "<" not in path.read_text() and ">" not in path.read_text().replace("→", ""), path
+
+
+def test_number_selectors_get_no_empty_unit():
+    # unit_of_measurement=None makes the options dialog fail with "400: Bad Request" (bug in 0.2.0)
+    tree = ast.parse((COMP / "config_flow.py").read_text())
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "NumberSelectorConfig":
+            for kw in node.keywords:
+                assert kw.arg != "unit_of_measurement", "set the unit only when it is not None"

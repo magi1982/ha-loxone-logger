@@ -2,6 +2,10 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [0.2.1] – 2026-12-01
+### Fixed
+- The options dialog did not open ("Config flow could not be loaded: 400: Bad Request"). A number field got an empty unit, and Home Assistant rejected the form. The unit is now set only when there is one.
+
 ## [0.2.0] – 2026-12-01
 Second version for tests. Not released.
 

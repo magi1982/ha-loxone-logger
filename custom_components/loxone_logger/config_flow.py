@@ -126,9 +126,12 @@ class LoxoneLoggerOptionsFlow(config_entries.OptionsFlow):
             current = {**current, **user_input}
 
         def number(lo: int, hi: int, unit: str | None = None) -> selector.NumberSelector:
-            return selector.NumberSelector(
-                selector.NumberSelectorConfig(min=lo, max=hi, step=1, mode=selector.NumberSelectorMode.BOX, unit_of_measurement=unit)
-            )
+            # Never pass unit_of_measurement=None: the selector schema rejects it, and Home Assistant answers
+            # the options dialog with "400: Bad Request".
+            config = selector.NumberSelectorConfig(min=lo, max=hi, step=1, mode=selector.NumberSelectorMode.BOX)
+            if unit:
+                config["unit_of_measurement"] = unit
+            return selector.NumberSelector(config)
 
         schema = vol.Schema(
             {
