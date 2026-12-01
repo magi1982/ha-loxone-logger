@@ -1,0 +1,17 @@
+{
+  "domain": "loxone_logger",
+  "name": "Loxone Logger",
+  "codeowners": [
+    "@magi1982"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "repairs"
+  ],
+  "documentation": "https://github.com/magi1982/ha-loxone-logger",
+  "integration_type": "hub",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/magi1982/ha-loxone-logger/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

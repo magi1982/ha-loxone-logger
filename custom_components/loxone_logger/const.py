@@ -1,0 +1,43 @@
+"""Constants of the Loxone Logger integration."""
+
+from __future__ import annotations
+
+DOMAIN = "loxone_logger"
+VERSION = "0.1.0"
+PLATFORMS = ["binary_sensor", "sensor"]
+
+# setup (entry.data)
+CONF_PORT = "port"
+CONF_PREFIX = "prefix"
+DEFAULT_PORT = 7000
+DEFAULT_PREFIX = "HA"
+
+# options (entry.options) – every option has a description in translations/*.json
+OPT_SOURCE = "allowed_source"  # only accept datagrams from this IP ("" = all)
+OPT_AUTO_ADOPT = "auto_adopt"  # new values become entities at once (else: confirm in Repairs)
+OPT_LEARN_LIGHTS = "learn_lights"  # learn the light kind from the values
+OPT_ASSIGN_AREAS = "assign_areas"  # put a new room device into the area with the same name
+OPT_EVENTS = "fire_events"  # fire `loxone_logger_received` for every value
+OPT_ORPHAN_DAYS = "orphan_days"
+OPT_ORPHAN_DELETE = "orphan_auto_delete"
+OPT_LIMIT = "entity_limit"
+
+DEFAULTS: dict[str, object] = {
+    OPT_SOURCE: "",
+    OPT_AUTO_ADOPT: True,
+    OPT_LEARN_LIGHTS: True,
+    OPT_ASSIGN_AREAS: True,
+    OPT_EVENTS: False,
+    OPT_ORPHAN_DAYS: 30,
+    OPT_ORPHAN_DELETE: False,
+    OPT_LIMIT: 1000,
+}
+
+EVENT_RECEIVED = "loxone_logger_received"
+STORAGE_VERSION = 1
+SAVE_DELAY = 60  # seconds; Home Assistant also writes on shutdown
+STATS_INTERVAL = 10  # seconds between updates of the diagnostic entities
+ORPHAN_CHECK_INTERVAL = 3600  # seconds
+LAST_LINES = 50  # lines kept for diagnostics
+
+SIGNAL_STATS = "loxone_logger_stats_{}"  # format with entry_id

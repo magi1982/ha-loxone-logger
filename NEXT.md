@@ -1,6 +1,26 @@
 # NEXT – Loxone-Logger-Integration für Home Assistant (Arbeitstitel)
 
-Stand: 01.12.2026 · Status: **Idee / Konzept – noch kein Code** (Code erst nach „mach es“)
+Stand: 01.12.2026 · Status: **0.1.0 gebaut (Testversion, „mach es“ am 01.12.2026)** – Test mit echtem Logger steht aus
+
+## Umgesetzt in 0.1.0
+- UDP-Empfänger, Parser (Kennung irgendwo in der Zeile, letzter Treffer zuerst), Kürzel-Tabelle, Einheit → Geräteklasse.
+- Lichter: Zerlegen RGB/Tunable White, lernende Erkennung, `Lc.sw/.dim/.rgb/.tw`; Anzeige als Sensor (nur lesen).
+- Ein Gerät pro Raum, Bereich per Namensvergleich (ä = ae).
+- Werte + Lichtart gespeichert und nach Neustart wiederhergestellt.
+- Reparaturen: neue Werte bestätigen (Option), verwaiste löschen (Auswahl-Dialog, kein Sofort-Knopf), Umbenennung übernehmen (Entitäts-ID + Verlauf bleiben), Grenze erreicht.
+- Optionen mit Beschreibung, Diagnose-Sensoren, Diagnose-Download, Ereignis `loxone_logger_received`.
+- Werkzeuge `tools/listen.py`, `tools/send_lines.py`; CI mit ruff, pytest, bandit, hassfest, HACS, gitleaks.
+
+## Nach dem Test klären
+- Echtes Zeilenformat prüfen (Parser ist bewusst tolerant).
+- `<v>` oder `\v` in der Anleitung festlegen.
+- Format Smart Aktor RGBW und Air/Tree-Leuchten → ggf. eigene Dekodierung.
+- Umlaute: UTF-8 oder Windows-1252?
+
+## Später (nicht in 0.1.0)
+- Lichter als echte `light`-Entitäten (steuerbar über Websocket/PyLoxone).
+- UDP-Senden HA → Loxone, eigene Seite, Websocket-Teil.
+- Startwerte nach Neustart über Websocket holen.
 
 ## Entscheidungen (01.12.2026)
 - **Nur den Logger bauen.** Eigenständige Integration, kein Fork von PyLoxone, keine Änderungen an fremdem Code.

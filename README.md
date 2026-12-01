@@ -1,1 +1,243 @@
-# ha-loxone-logger
+<p align="center"><img src="custom_components/loxone_logger/brand/logo@2x.png" alt="Loxone Logger" width="289"></p>
+
+# Loxone Logger for Home Assistant
+
+**English** · [Deutsch](#deutsch)
+
+> Status: **0.1.0 – test version, not released.**
+
+Loxone Logger brings **any** Loxone value into Home Assistant: inputs, outputs, every single light circuit, relays, sensors. You do **not** need to show the values in the Loxone app, and you do **not** need virtual outputs. The Miniserver sends each change with its own **logger** over UDP. The integration only listens. It never sends commands to Loxone.
+
+## How it works
+1. In Loxone Config, create **one** logger with the address `/dev/udp/<Home Assistant IP>/<port>`.
+2. Give the logger to each object you want, and write a short text with a fixed scheme.
+3. The Miniserver sends a line on every change. Home Assistant creates an entity for each new value.
+
+The Miniserver sends only changes and keeps no connection open. The load is very small.
+
+## Installation
+1. HACS → ⋮ → **Custom repositories** → add this repository, category **Integration**.
+2. Install **Loxone Logger** and restart Home Assistant.
+3. Settings → Devices & services → **Add integration** → *Loxone Logger*.
+4. Enter the UDP port (default `7000`), the prefix (default `HA`) and – recommended – the IP address of your Miniserver.
+
+## Set up the logger in Loxone Config
+1. Periphery tree → **Messages** → add a **Logger**.
+2. Set **Logger address** to `/dev/udp/192.0.2.20/7000` (use the IP of your Home Assistant and your port).
+3. Select an object (for example a motion sensor, a dimmer channel or a relay) in the periphery tree.
+4. In the properties window, open **Logging/Mail/Call/Track** and select your logger.
+5. Write the text for the object:
+   - Digital value: text for ON `HA;Office;Motion;Mo;1`, text for OFF `HA;Office;Motion;Mo;0`.
+   - Analog value: `HA;Kitchen;Island;Lc;<v>`.
+6. Save the program to the Miniserver.
+
+Tip: select many objects and give them the logger in one step (mass change). The text must be different for each object.
+
+Use the object itself, not the input of a block. For lights, use the dimmer channel or relay that the light circuit drives.
+
+## Text scheme
+`PREFIX;room;name;code;value[;#id]`
+
+| Field | Meaning | Example |
+|---|---|---|
+| Prefix | Marks our lines. Other logger lines are ignored. | `HA` |
+| Room | Becomes a device and, if a matching area exists, its area. | `Office` |
+| Name | Name of the value. Must be unique in the room. | `Motion` |
+| Code | Loxone abbreviation. Selects the entity type. | `Mo` |
+| Value | `1`/`0`, a number, `<v>` or a short text. | `<v>` |
+| `#id` (optional) | Fixed identity. Then you can change room and name freely. | `#17` |
+
+Rules: no `;` and no spaces in room and name. `21,5` and `21.5` both work. A unit after the number (`21,5°C`) is used for the device class.
+
+Room and name together are the identity of a value. If you change them in Loxone, Home Assistant sees a new value. Then Repairs asks if the old value was renamed and can take it over (entity ID and history stay).
+
+## Codes
+| Code | Entity | Class / unit |
+|---|---|---|
+| `Mo` | Binary sensor | Motion |
+| `P` | Binary sensor | Occupancy |
+| `Dwc` | Binary sensor | Window |
+| `Wa` | Binary sensor | Safety (wind alarm) |
+| `DI`, `DQ`, `Q` | Binary sensor | On/off |
+| `Br` | Sensor | Illuminance, lx |
+| `Pos`, `Slat` | Sensor | % |
+| `Na` | Sensor | Number of lights on |
+| `AI`, `AQ` | Sensor | From the unit (°C, W, kWh …) |
+| `Lc`, `Lc.sw`, `Lc.dim`, `Lc.rgb`, `Lc.tw` | Light value (read only) | Brightness %, colour, Kelvin |
+| other | Sensor | From the unit, else none |
+
+`LS.P` style codes (block prefix) are allowed: the integration tries `LS.P`, then `P`.
+
+## Lights
+Loxone sends one number per light circuit. The format depends on the light kind:
+
+| Kind | Value | Example |
+|---|---|---|
+| Switch | 0 / 1 | `1` |
+| Dimmer | 0 … 100 % | `45` |
+| RGB | blue% · 1 000 000 + green% · 1000 + red% | `47080054` = R 54, G 80, B 47 |
+| Tunable white | 200 000 000 + brightness% · 10 000 + Kelvin | `200702700` = 70 %, 2700 K |
+
+With the code `Lc`, the integration **learns** the kind from the values. The kind only becomes more exact, never less. Two cases look the same at first: pure red (sends 0 … 100 like a dimmer) and the value 1 (on, or dimmer 1 %). The first clear value corrects this. Use `Lc.rgb` etc. when you want the kind fixed at once.
+
+Version 0.1 shows a light as a read-only sensor: state = brightness in %, attributes `is_on`, `rgb_color`, `color_temp_kelvin`, `light_kind`.
+
+## Options
+All options have a description in the dialog.
+
+| Option | Default | Effect |
+|---|---|---|
+| Accept only this sender | empty | Ignores datagrams from other IP addresses. Recommended. |
+| Create new values at once | on | Off: new values wait in Repairs until you confirm them. |
+| Detect the light kind automatically | on | Learns the kind for `Lc`. |
+| Assign rooms to areas | on | A new room device goes into the area with the same name. |
+| Send an event for every value | off | Event `loxone_logger_received` (for watching and automations). |
+| Orphaned after | 30 days | Values that send nothing for this time are shown in Repairs. |
+| Delete orphaned values automatically | off | On: no question. |
+| Maximum number of values | 1000 | Protection against a flood of new names. |
+
+## See the data that arrives
+- **Diagnostic sensors** on the device *Loxone Logger*: received values, rejected lines, ignored datagrams, last value, known/waiting/orphaned values, unknown codes.
+- **Live:** switch on the event option, then open Developer tools → Events and listen to `loxone_logger_received`.
+- **Log:** add `logger: logs: custom_components.loxone_logger: debug` to `configuration.yaml`.
+- **Diagnostics download:** Settings → Devices & services → Loxone Logger → ⋮ → Download diagnostics.
+
+## Test before you install
+`tools/listen.py` shows what the logger sends to a PC:
+```bash
+python3 tools/listen.py --port 7000
+```
+Set the logger address to the IP of this PC. `tools/send_lines.py` sends example lines to Home Assistant:
+```bash
+python3 tools/send_lines.py <ha-ip> 7000 demo
+```
+
+## Limits
+- UDP has no authentication. Use the sender filter and do not open the port to the internet. See [SECURITY.md](SECURITY.md).
+- The logger sends and forgets. If Home Assistant restarts during a change, it misses that change. The last known value is restored.
+- Version 0.1 only reads. Lights are not switchable yet.
+
+## Credits
+The structure and naming follow [PyLoxone](https://github.com/JoDehli/PyLoxone) (Apache 2.0). No code is copied. Loxone is a trademark of Loxone Electronics GmbH. This project is not connected to Loxone.
+
+---
+
+<a id="deutsch"></a>
+
+# Loxone Logger für Home Assistant (Deutsch)
+
+> Stand: **0.1.0 – Testversion, nicht veröffentlicht.**
+
+Loxone Logger holt **jeden** Loxone-Wert nach Home Assistant: Eingänge, Ausgänge, jeden einzelnen Lichtkreis, Relais, Sensoren. Du musst die Werte **nicht** in der Loxone-App anzeigen und brauchst **keine** virtuellen Ausgänge. Der Miniserver sendet jede Änderung mit seinem eigenen **Logger** per UDP. Die Integration hört nur zu. Sie sendet nie Befehle an Loxone.
+
+## So funktioniert es
+1. Lege in Loxone Config **einen** Logger mit der Adresse `/dev/udp/<IP von Home Assistant>/<Port>` an.
+2. Weise den Logger jedem gewünschten Objekt zu und schreibe einen kurzen Text nach festem Schema.
+3. Der Miniserver sendet bei jeder Änderung eine Zeile. Home Assistant legt für jeden neuen Wert eine Entität an.
+
+Der Miniserver sendet nur Änderungen und hält keine Verbindung offen. Die Last ist sehr klein.
+
+## Installation
+1. HACS → ⋮ → **Benutzerdefinierte Repositories** → dieses Repository hinzufügen, Kategorie **Integration**.
+2. **Loxone Logger** installieren und Home Assistant neu starten.
+3. Einstellungen → Geräte & Dienste → **Integration hinzufügen** → *Loxone Logger*.
+4. UDP-Port (Standard `7000`), Kennung (Standard `HA`) und – empfohlen – die IP-Adresse deines Miniservers eingeben.
+
+## Logger in Loxone Config einrichten
+1. Peripheriebaum → **Mitteilungen** → **Logger** hinzufügen.
+2. **Logger Adresse** auf `/dev/udp/192.0.2.20/7000` setzen (IP deines Home Assistant und dein Port).
+3. Ein Objekt im Peripheriebaum wählen (zum Beispiel Bewegungsmelder, Dimmerkanal oder Relais).
+4. Im Eigenschaftenfenster **Logging/Mail/Call/Track** öffnen und deinen Logger wählen.
+5. Den Text für das Objekt schreiben:
+   - Digitalwert: Text bei EIN `HA;Buero;BWM;Mo;1`, Text bei AUS `HA;Buero;BWM;Mo;0`.
+   - Analogwert: `HA;Kueche;Insel;Lc;<v>`.
+6. Das Programm in den Miniserver speichern.
+
+Tipp: Viele Objekte markieren und den Logger in einem Schritt zuweisen (Massenänderung). Der Text muss pro Objekt verschieden sein.
+
+Nimm das Objekt selbst, nicht den Eingang eines Bausteins. Für Lichter nimm den Dimmerkanal oder das Relais, das der Lichtkreis ansteuert.
+
+## Text-Schema
+`KENNUNG;Raum;Name;Kürzel;Wert[;#id]`
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| Kennung | Markiert unsere Zeilen. Andere Logger-Zeilen werden ignoriert. | `HA` |
+| Raum | Wird ein Gerät und, wenn ein passender Bereich existiert, dessen Bereich. | `Buero` |
+| Name | Name des Werts. Muss im Raum eindeutig sein. | `BWM` |
+| Kürzel | Loxone-Kürzel. Legt die Art der Entität fest. | `Mo` |
+| Wert | `1`/`0`, eine Zahl, `<v>` oder ein kurzer Text. | `<v>` |
+| `#id` (optional) | Feste Identität. Dann kannst du Raum und Name frei ändern. | `#17` |
+
+Regeln: kein `;` und keine Leerzeichen in Raum und Name. `21,5` und `21.5` funktionieren beide. Eine Einheit hinter der Zahl (`21,5°C`) legt die Geräteklasse fest.
+
+Raum und Name zusammen sind die Identität eines Werts. Änderst du sie in Loxone, sieht Home Assistant einen neuen Wert. Dann fragt Reparaturen, ob der alte Wert umbenannt wurde, und kann ihn übernehmen (Entitäts-ID und Verlauf bleiben).
+
+## Kürzel
+| Kürzel | Entität | Klasse / Einheit |
+|---|---|---|
+| `Mo` | Binärsensor | Bewegung |
+| `P` | Binärsensor | Anwesenheit |
+| `Dwc` | Binärsensor | Fenster |
+| `Wa` | Binärsensor | Sicherheit (Windalarm) |
+| `DI`, `DQ`, `Q` | Binärsensor | Ein/Aus |
+| `Br` | Sensor | Helligkeit, lx |
+| `Pos`, `Slat` | Sensor | % |
+| `Na` | Sensor | Anzahl eingeschalteter Lichter |
+| `AI`, `AQ` | Sensor | Aus der Einheit (°C, W, kWh …) |
+| `Lc`, `Lc.sw`, `Lc.dim`, `Lc.rgb`, `Lc.tw` | Lichtwert (nur lesen) | Helligkeit %, Farbe, Kelvin |
+| andere | Sensor | Aus der Einheit, sonst keine |
+
+Kürzel mit Baustein-Präfix wie `LS.P` sind erlaubt: Die Integration prüft `LS.P`, dann `P`.
+
+## Lichter
+Loxone sendet pro Lichtkreis eine Zahl. Das Format hängt von der Lichtart ab:
+
+| Art | Wert | Beispiel |
+|---|---|---|
+| Schalter | 0 / 1 | `1` |
+| Dimmer | 0 … 100 % | `45` |
+| RGB | Blau% · 1 000 000 + Grün% · 1000 + Rot% | `47080054` = R 54, G 80, B 47 |
+| Tunable White | 200 000 000 + Helligkeit% · 10 000 + Kelvin | `200702700` = 70 %, 2700 K |
+
+Mit dem Kürzel `Lc` **lernt** die Integration die Art aus den Werten. Die Art wird nur genauer, nie ungenauer. Zwei Fälle sehen zuerst gleich aus: reines Rot (sendet 0 … 100 wie ein Dimmer) und der Wert 1 (Ein oder Dimmer 1 %). Der erste eindeutige Wert korrigiert das. Nimm `Lc.rgb` usw., wenn die Art sofort feststehen soll.
+
+Version 0.1 zeigt ein Licht als Sensor zum Lesen: Zustand = Helligkeit in %, Attribute `is_on`, `rgb_color`, `color_temp_kelvin`, `light_kind`.
+
+## Optionen
+Alle Optionen haben im Dialog eine Beschreibung.
+
+| Option | Standard | Wirkung |
+|---|---|---|
+| Nur diesen Absender annehmen | leer | Ignoriert Datagramme von anderen IP-Adressen. Empfohlen. |
+| Neue Werte sofort anlegen | ein | Aus: Neue Werte warten unter Reparaturen, bis du sie bestätigst. |
+| Lichtart automatisch erkennen | ein | Lernt die Art bei `Lc`. |
+| Räume den Bereichen zuordnen | ein | Ein neues Raum-Gerät kommt in den Bereich mit gleichem Namen. |
+| Für jeden Wert ein Ereignis senden | aus | Ereignis `loxone_logger_received` (zum Mitschauen und für Automationen). |
+| Verwaist nach | 30 Tage | Werte, die so lange nichts senden, erscheinen unter Reparaturen. |
+| Verwaiste Werte automatisch löschen | aus | Ein: ohne Rückfrage. |
+| Höchstzahl der Werte | 1000 | Schutz vor einer Flut neuer Namen. |
+
+## Ankommende Daten sehen
+- **Diagnose-Sensoren** am Gerät *Loxone Logger*: empfangene Werte, verworfene Zeilen, ignorierte Datagramme, letzter Wert, bekannte/wartende/verwaiste Werte, unbekannte Kürzel.
+- **Live:** Ereignis-Option einschalten, dann Entwicklerwerkzeuge → Ereignisse öffnen und `loxone_logger_received` abonnieren.
+- **Protokoll:** `logger: logs: custom_components.loxone_logger: debug` in `configuration.yaml` eintragen.
+- **Diagnose herunterladen:** Einstellungen → Geräte & Dienste → Loxone Logger → ⋮ → Diagnose herunterladen.
+
+## Vor der Installation testen
+`tools/listen.py` zeigt, was der Logger an einen PC sendet:
+```bash
+python3 tools/listen.py --port 7000
+```
+Setze die Logger-Adresse auf die IP dieses PCs. `tools/send_lines.py` sendet Beispielzeilen an Home Assistant:
+```bash
+python3 tools/send_lines.py <ha-ip> 7000 demo
+```
+
+## Grenzen
+- UDP hat keine Anmeldung. Nutze den Absender-Filter und öffne den Port nicht ins Internet. Siehe [SECURITY.md](SECURITY.md).
+- Der Logger sendet und vergisst. Startet Home Assistant während einer Änderung neu, fehlt diese Änderung. Der letzte bekannte Wert wird wiederhergestellt.
+- Version 0.1 liest nur. Lichter sind noch nicht schaltbar.
+
+## Dank
+Aufbau und Benennung orientieren sich an [PyLoxone](https://github.com/JoDehli/PyLoxone) (Apache 2.0). Es ist kein Code übernommen. Loxone ist eine Marke der Loxone Electronics GmbH. Dieses Projekt steht in keiner Verbindung zu Loxone.

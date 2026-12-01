@@ -1,0 +1,129 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Loxone Logger",
+        "description": "Empfängt Werte von einem Loxone-Logger mit UDP-Ziel. Trage in Loxone Config als Logger-Adresse /dev/udp/<IP von Home Assistant>/<Port> ein.",
+        "data": {
+          "port": "UDP-Port",
+          "prefix": "Kennung",
+          "allowed_source": "Nur diesen Absender annehmen (IP-Adresse)"
+        },
+        "data_description": {
+          "port": "Der Port, an den der Loxone-Logger sendet. Nimm einen freien Port über 1024.",
+          "prefix": "Das erste Feld in jedem Logger-Text, zum Beispiel HA in HA;Buero;BWM;Mo;1. Nur Buchstaben und Ziffern.",
+          "allowed_source": "Empfohlen: die IP-Adresse deines Miniservers. Leer lassen, um jeden Absender anzunehmen."
+        }
+      }
+    },
+    "error": {
+      "bad_prefix": "Nimm 1 bis 8 Buchstaben oder Ziffern.",
+      "bad_source": "Das ist keine gültige IP-Adresse.",
+      "reserved_port": "Loxone nutzt diesen Port. Wähle einen anderen Port.",
+      "port_in_use": "Ein anderes Programm nutzt diesen Port. Wähle einen anderen Port."
+    },
+    "abort": {
+      "already_configured": "Dieser UDP-Port ist schon eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Loxone Logger – Optionen",
+        "data": {
+          "allowed_source": "Nur diesen Absender annehmen (IP-Adresse)",
+          "auto_adopt": "Neue Werte sofort anlegen",
+          "learn_lights": "Lichtart automatisch erkennen",
+          "assign_areas": "Räume den Bereichen zuordnen",
+          "fire_events": "Für jeden Wert ein Ereignis senden",
+          "orphan_days": "Verwaist nach",
+          "orphan_auto_delete": "Verwaiste Werte automatisch löschen",
+          "entity_limit": "Höchstzahl der Werte"
+        },
+        "data_description": {
+          "allowed_source": "Empfohlen: die IP-Adresse deines Miniservers. Leer lassen, um jeden Absender anzunehmen.",
+          "auto_adopt": "Ein: Ein neuer Wert wird sofort eine Entität. Aus: Neue Werte warten unter Reparaturen, bis du sie bestätigst.",
+          "learn_lights": "Beim Kürzel Lc lernt die Integration aus den Werten, ob das Licht ein Schalter, Dimmer, RGB oder Tunable White ist. Aus: Nur Lc.sw, Lc.dim, Lc.rgb und Lc.tw legen die Art fest.",
+          "assign_areas": "Ein neues Raum-Gerät kommt in den Bereich mit dem gleichen Namen. Bestehende Geräte ändern sich nicht.",
+          "fire_events": "Sendet das Ereignis loxone_logger_received mit Raum, Name, Kürzel und Wert. Nutze es unter Entwicklerwerkzeuge → Ereignisse, um die Daten zu sehen. Standardmässig aus, weil es viel Verkehr erzeugt.",
+          "orphan_days": "Ein Wert, der so viele Tage nichts sendet, erscheint unter Reparaturen als verwaist. Auch Werte, die sich selten ändern (zum Beispiel ein Fensterkontakt), können verwaisen.",
+          "orphan_auto_delete": "Ein: Verwaiste Werte werden ohne Rückfrage gelöscht. Aus (empfohlen): Du wählst sie unter Reparaturen aus.",
+          "entity_limit": "Schützt Home Assistant vor einer Flut neuer Namen. Weitere Werte werden ignoriert und unter Reparaturen gemeldet."
+        }
+      }
+    },
+    "error": {
+      "bad_source": "Das ist keine gültige IP-Adresse."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "received": { "name": "Empfangene Werte" },
+      "rejected": { "name": "Verworfene Zeilen" },
+      "ignored_sender": { "name": "Ignorierte Datagramme" },
+      "last_value": { "name": "Letzter Wert" },
+      "values": { "name": "Bekannte Werte" },
+      "pending": { "name": "Wartende Werte" },
+      "orphans": { "name": "Verwaiste Werte" },
+      "unknown_codes": { "name": "Unbekannte Kürzel" }
+    }
+  },
+  "issues": {
+    "pending": {
+      "title": "Neue Loxone-Werte warten auf Bestätigung",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Neue Werte bestätigen",
+            "description": "{count} neue Werte sind angekommen. Wähle die Werte, die Entitäten werden.",
+            "data": {
+              "values": "Werte",
+              "discard_rest": "Nicht gewählte Werte vergessen"
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "Die Integration ist nicht geladen.",
+          "nothing_left": "Es warten keine Werte."
+        }
+      }
+    },
+    "orphans": {
+      "title": "Loxone-Werte senden nichts mehr",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Verwaiste Werte löschen",
+            "description": "{count} Werte haben lange nichts gesendet. Wähle die Werte, die du löschen willst. Nicht gewählte Werte bleiben.",
+            "data": {
+              "values": "Zu löschende Werte"
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "Die Integration ist nicht geladen.",
+          "nothing_left": "Es gibt keine verwaisten Werte."
+        }
+      }
+    },
+    "rename": {
+      "title": "Wurde {old} in {new} umbenannt?",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Alten Wert übernehmen",
+            "description": "Der alte Wert {old} hat aufgehört, der neue Wert {new} hat begonnen. Wähle Absenden, um die alte Entität (Entitäts-ID, Verlauf, Automationen) unter dem neuen Namen zu behalten. Das neue Duplikat wird gelöscht. Die Integration lädt neu."
+          }
+        },
+        "abort": {
+          "not_loaded": "Die Integration ist nicht geladen.",
+          "nothing_left": "Einer der beiden Werte existiert nicht mehr."
+        }
+      }
+    },
+    "limit": {
+      "title": "Loxone Logger: Grenze von {limit} Werten erreicht",
+      "description": "Neue Werte werden ignoriert. Erhöhe die Höchstzahl der Werte in den Optionen oder lösche Werte, die du nicht brauchst."
+    }
+  }
+}
