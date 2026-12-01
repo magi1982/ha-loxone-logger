@@ -29,6 +29,15 @@ Stand: 01.12.2026 · Status: **0.2.0 gebaut (Testversion, „mach es“ am 01.12
 - **Bestehende Entitäten:** Nach dem Update bekommen schon angelegte Werte die neue Einheit und Klasse (gleiche unique_id, Verlauf bleibt).
 - Beobachtung Test 01.12.: `NFC.Ula` mit `<v>` liefert `1` statt Benutzername → prüfen, welcher Platzhalter den Text liefert (`<v>` am Textausgang? Statusbaustein?).
 
+## Idee 0.2.5: Zeigen, was nicht angenommen wird (wartet auf „mach es“)
+Problem: Abgewiesene Zeilen sieht man heute nur als Zahl (`Verworfene Zeilen`, Grund-Zähler) oder im Diagnose-Download. Man weiss nicht, **welches Loxone-Objekt** betroffen ist und **was man ändern muss**.
+- **Sensor „Probleme“** (Diagnose): Zustand = Anzahl betroffener Objekte. Attribut `objects`: pro Objekt (Raum;Name;Kürzel bzw. Objekt-Bezeichnung) Grund, Anzahl, letzte Zeile (gekürzt), Zeitpunkt, Lösungshinweis. Max. 50 Objekte, älteste fallen weg. Nach Neustart leer (nur Laufzeit).
+- **Gründe mit Hinweis (DE/EN übersetzt):** falsches Kürzel → erlaubte Kürzel nennen · Raum/Name mit Leerzeichen oder Sonderzeichen → `_` verwenden · zu wenige Felder → Format `HA;Raum;Name;Kürzel;<v>` · unbekanntes Kürzel (angenommen, aber ohne Typ) → passendes Kürzel vorschlagen · Grenze erreicht · fremder Absender.
+- **Reparatur-Meldung** „Loxone-Zeilen werden nicht angenommen“ mit derselben Liste; verschwindet von selbst, wenn 24 h keine Abweisung mehr kam (Option: an/aus).
+- **Dashboard-Karte** (Markdown, Vorlage in README): Tabelle Objekt · Grund · Lösung.
+- Datenschutz: Zeilen kommen nur aus dem eigenen Miniserver; Anzeige nur lokal in HA, Text auf 120 Zeichen gekürzt, Steuerzeichen entfernt.
+- Gleich mitprüfen: Umbenennungs-Vorschlag ist zu locker (gleicher Name „CO2“ in anderem Raum → Vorschlag). Regel verschärfen: anderer Raum nur, wenn der alte Wert danach nie mehr kam und der neue schon mehrmals.
+
 ## Nach dem Test klären
 - Dezimaltrenner bei `<v.1>` (Punkt oder Komma) – Parser kann beides.
 - RGB-Wert von Standard-Aktoren mit `<v>`: ganze Zahl oder Exponent? Sonst `<v.0>` empfehlen.
