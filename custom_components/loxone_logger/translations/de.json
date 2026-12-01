@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Loxone Logger",
-        "description": "Empfängt Werte von einem Loxone-Logger mit UDP-Ziel. Trage in Loxone Config als Logger-Adresse /dev/udp/<IP von Home Assistant>/<Port> ein.",
+        "description": "Empfängt Werte von einem Loxone-Logger mit UDP-Ziel. Trage in Loxone Config als Logger-Adresse /dev/udp/HA-IP/PORT ein (Beispiel: /dev/udp/192.0.2.20/7000).",
         "data": {
           "port": "UDP-Port",
           "prefix": "Kennung",

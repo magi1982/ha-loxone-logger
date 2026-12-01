@@ -78,3 +78,9 @@ def test_listen_tool_describes_lines():
     out = listen.describe(b"HA;Office;Motion;Mo;1", "HA")
     assert any("room=Office" in line for line in out)
     assert any("no 'HA;' found" in line for line in listen.describe(b"other", "HA"))
+
+
+def test_translations_contain_no_html():
+    # hassfest rejects strings that look like HTML, e.g. "<port>"
+    for path in (COMP / "translations").glob("*.json"):
+        assert "<" not in path.read_text() and ">" not in path.read_text().replace("→", ""), path
