@@ -61,3 +61,25 @@ def test_line_with_ppm_code_is_known():
     spec, _ = codes.lookup(rec.code, rec.unit)
     assert spec.known
     assert spec.device_class == "carbon_dioxide"
+
+
+@pytest.mark.parametrize("code", ["°C", "°c", "%", "ppm", "kWh", "W", "lx"])
+def test_unit_codes_pass_the_parser(code):
+    rec = lineparser.parse_line(f"2026-01-01 12:00:00;Object;HA;Tech;Supply;{code};19.4", "HA")
+    assert isinstance(rec, lineparser.Record), rec
+    assert rec.code == code
+    assert rec.number == 19.4
+    assert codes.lookup(rec.code, rec.unit)[0].known
+
+
+@pytest.mark.parametrize("code", ["°X", "%%", "k/h", "ä", "1A"])
+def test_other_odd_codes_are_still_rejected(code):
+    rec = lineparser.parse_line(f"HA;Room;Name;{code};1", "HA")
+    assert isinstance(rec, lineparser.Rejected)
+    assert rec.reason == "bad_code"
+
+
+def test_unit_after_number_with_slash_and_superscript():
+    rec = lineparser.parse_line("HA;Central;Abs_humidity;AI;9.25g/m³", "HA")
+    assert isinstance(rec, lineparser.Record)
+    assert (rec.number, rec.unit) == (9.25, "g/m³")

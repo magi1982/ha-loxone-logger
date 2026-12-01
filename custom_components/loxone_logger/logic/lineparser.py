@@ -126,8 +126,8 @@ def _parse_payload(payload: str, echo: str) -> Record | Rejected:
         return Rejected("bad_room", echo)
     if not _NAME_RE.match(name):
         return Rejected("bad_name", echo)
-    if not _CODE_RE.match(code):
-        return Rejected("bad_code", echo)
+    if not _CODE_RE.match(code) and code.casefold() not in codes.UNIT_SPECS:
+        return Rejected("bad_code", echo)  # a unit (`°C`, `%`, `ppm` …) is also a valid code
     fixed_id = None
     if codes.is_text(code):
         # Free text may contain ";" and may be empty (for example an alarm cause after the reset).
