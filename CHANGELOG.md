@@ -6,7 +6,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 First numbered release.
 
 ### Added
-- Release workflow: a pushed tag `vX.Y.Z` creates a GitHub release with the notes from this file. The Marketplace then shows version numbers instead of commit IDs.
+- Release workflow (Actions → Release → Run workflow, or a pushed tag `vX.Y.Z`): creates the GitHub release for the version in `manifest.json` with the notes from this file. The Marketplace then shows version numbers instead of commit IDs.
 
 ### Fixed
 - No entity was created when a room matched an area: the code read `area.area_id`, but an area entry has `id`. The values were known (diagnostics showed them), but the room devices stayed empty. After the update, the integration creates the missing entities at start.

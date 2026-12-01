@@ -11,7 +11,7 @@ Home Assistant custom integration (`loxone_logger`). It receives the lines of a 
 - Ask before every release or before the repository goes public.
 - Every new function: check if it should be an option with a description.
 - Bump the version in `manifest.json`, `const.py` and `pyproject.toml` together and add a `CHANGELOG.md` entry (a test checks this).
-- Release (only after the maintainer agrees): push the tag `vX.Y.Z` on `main`. `.github/workflows/release.yaml` checks the tag against `manifest.json` and creates the GitHub release with the notes from `CHANGELOG.md` (`tools/release_notes.py`).
+- Release (only after the maintainer agrees): the maintainer starts Actions → Release → Run workflow on `main` (Claude sessions cannot push tags or create releases). `.github/workflows/release.yaml` takes the version from `manifest.json`, creates tag and release, and writes the notes from `CHANGELOG.md` (`tools/release_notes.py`).
 
 ## Commands
 ```bash
