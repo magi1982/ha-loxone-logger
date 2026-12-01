@@ -2,6 +2,15 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [0.2.4] – 2026-12-01
+### Added
+- A unit can be the code: `ppm`, `°C`, `W`, `kW`, `Wh`, `kWh`, `V`, `A`, `lx`, `%`. Example: `HA;Bath;CO2;ppm;<v>`. Before, these codes showed up under “Unknown codes”, and the sensor had no unit, no device class and no long-term statistics.
+- New code `CO2`: carbon dioxide sensor in ppm.
+
+### Changed
+- The unit `ppm` gives the device class carbon dioxide (also when Loxone writes `ppm` after the number).
+- Sensors that already exist get the new unit and device class after the restart. Entity ID and history stay the same.
+
 ## [0.2.3] – 2026-12-01
 ### Fixed
 - Room devices that were created by 0.2.1 (before the area fix) stayed without area. The integration now also gives an existing room device without area the area with the same name. A device that has an area never changes.

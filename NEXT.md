@@ -23,6 +23,12 @@ Stand: 01.12.2026 · Status: **0.2.0 gebaut (Testversion, „mach es“ am 01.12
 - `<v.1>`, `<v.2>` für Nachkommastellen; `<v.t>` Zeitdauer, `<v.u>` Datum/Uhrzeit.
 - **Smart Aktoren**: `<v>` liefert 0 bzw. eine Stimmungsnummer, keine Farbe → Lichter an Lichtsteuerungen über PyLoxone (Unterkanäle), Logger für nicht visualisierte Werte.
 
+## Umgesetzt in 0.2.4 („mach es“ am 01.12.2026)
+- **Einheiten als Kürzel:** Heute ist `ppm`, `kW`, `kWh`, `W`, `Wh`, `V`, `A`, `lx`, `°C` nur als Einheit *nach* der Zahl bekannt. Als Kürzel (`HA;Bad;CO2;ppm;<v>`) landen sie bei „Unbekannte Kürzel“ und die Entität hat keine Einheit, keine Geräteklasse, keine Statistik. → Jede Einheit aus `UNIT_SPECS` auch als Kürzel annehmen. Test: `ppm` als Kürzel → CO₂-Sensor mit ppm.
+- **CO₂:** `ppm` → Geräteklasse `carbon_dioxide` (als Kürzel und als Einheit). Zusätzlich Kürzel `CO2`.
+- **Bestehende Entitäten:** Nach dem Update bekommen schon angelegte Werte die neue Einheit und Klasse (gleiche unique_id, Verlauf bleibt).
+- Beobachtung Test 01.12.: `NFC.Ula` mit `<v>` liefert `1` statt Benutzername → prüfen, welcher Platzhalter den Text liefert (`<v>` am Textausgang? Statusbaustein?).
+
 ## Nach dem Test klären
 - Dezimaltrenner bei `<v.1>` (Punkt oder Komma) – Parser kann beides.
 - RGB-Wert von Standard-Aktoren mit `<v>`: ganze Zahl oder Exponent? Sonst `<v.0>` empfehlen.

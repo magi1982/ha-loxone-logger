@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "loxone_logger"
-VERSION = "0.2.3"
+VERSION = "0.2.4"
 PLATFORMS = ["binary_sensor", "event", "sensor"]
 
 # setup (entry.data)

@@ -65,6 +65,8 @@ Room and name together are the identity of a value. If you change them in Loxone
 | `Pos`, `Slat` | Sensor | % |
 | `Na` | Sensor | Number of lights on |
 | `AI`, `AQ` | Sensor | From the unit (°C, W, kWh …) |
+| `CO2` | Sensor | Carbon dioxide, ppm |
+| A unit: `ppm`, `°C`, `W`, `kW`, `Wh`, `kWh`, `V`, `A`, `lx`, `%` | Sensor | From this unit (`ppm` = carbon dioxide). Example: `HA;Bath;CO2;ppm;<v>` |
 | `Lc`, `Lc.sw`, `Lc.dim`, `Lc.rgb`, `Lc.tw` | Light value (read only) | Brightness %, colour, Kelvin |
 | `TXT` (also `XY.TXT`) | Sensor (text) | Free text, may contain `;` |
 | `AL.S` | Sensor (status) + binary sensor “armed” | Burglar alarm status, see below |
@@ -227,6 +229,8 @@ Raum und Name zusammen sind die Identität eines Werts. Änderst du sie in Loxon
 | `Pos`, `Slat` | Sensor | % |
 | `Na` | Sensor | Anzahl eingeschalteter Lichter |
 | `AI`, `AQ` | Sensor | Aus der Einheit (°C, W, kWh …) |
+| `CO2` | Sensor | Kohlendioxid, ppm |
+| Eine Einheit: `ppm`, `°C`, `W`, `kW`, `Wh`, `kWh`, `V`, `A`, `lx`, `%` | Sensor | Aus dieser Einheit (`ppm` = Kohlendioxid). Beispiel: `HA;Bad;CO2;ppm;<v>` |
 | `Lc`, `Lc.sw`, `Lc.dim`, `Lc.rgb`, `Lc.tw` | Lichtwert (nur lesen) | Helligkeit %, Farbe, Kelvin |
 | `TXT` (auch `XY.TXT`) | Sensor (Text) | Freier Text, darf `;` enthalten |
 | `AL.S` | Sensor (Status) + Binärsensor „scharf“ | Status der Alarmanlage, siehe unten |

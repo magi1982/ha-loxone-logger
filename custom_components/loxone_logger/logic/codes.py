@@ -66,12 +66,15 @@ CODES: dict[str, Spec] = {
     "nfc.as": Spec(BINARY, impulse="access_granted", partner="ula"),  # authentication successful
     "nfc.ad": Spec(BINARY, impulse="access_denied"),  # authentication denied
     "nfc.bell": Spec(BINARY, impulse="doorbell"),  # doorbell
+    # air quality
+    "co2": Spec(SENSOR, "carbon_dioxide", "ppm", "measurement"),
 }
 
 # Explicit light kinds: `Lc.sw`, `Lc.dim`, `Lc.rgb`, `Lc.tw`
 LIGHT_SUFFIXES = {"sw": "switch", "dim": "dimmer", "rgb": "rgb", "tw": "tw"}
 
-# Unknown code, but Loxone wrote a unit after the number: choose the device class from the unit.
+# A unit as code (`HA;Bad;CO2;ppm;<v>`) or a unit that Loxone wrote after the number: choose the device class
+# from the unit.
 UNIT_SPECS: dict[str, Spec] = {
     "°c": Spec(SENSOR, "temperature", "°C", "measurement"),
     "°f": Spec(SENSOR, "temperature", "°F", "measurement"),
@@ -83,7 +86,7 @@ UNIT_SPECS: dict[str, Spec] = {
     "kwh": Spec(SENSOR, "energy", "kWh", "total_increasing"),
     "v": Spec(SENSOR, "voltage", "V", "measurement"),
     "a": Spec(SENSOR, "current", "A", "measurement"),
-    "ppm": Spec(SENSOR, None, "ppm", "measurement"),
+    "ppm": Spec(SENSOR, "carbon_dioxide", "ppm", "measurement"),
 }
 
 FALLBACK = Spec(SENSOR, known=False)
@@ -96,6 +99,8 @@ def lookup(code: str, unit: str | None = None) -> tuple[Spec, str | None]:
     if parts[0] == "lc":
         return CODES["lc"], LIGHT_SUFFIXES.get(parts[1]) if len(parts) > 1 else None
     spec = CODES.get(low) or (CODES.get(parts[-1]) if len(parts) > 1 and parts[-1] != "lc" else None)
+    if spec is None:
+        spec = UNIT_SPECS.get(low)  # the code is a unit: `ppm`, `kW`, `kWh`, `°C` …
     by_unit = UNIT_SPECS.get(unit.casefold()) if unit else None
     if spec is None:
         return by_unit or FALLBACK, None
