@@ -17,6 +17,11 @@ Stand: 01.12.2026 · Status: **0.2.0 gebaut (Testversion, „mach es“ am 01.12
 - NFC Code Touch: `NFC.Ula` (Text), `NFC.As` / `NFC.Ad` / `NFC.Bell` (Binärsensor + Ereignis-Entität + Bus-Ereignis `loxone_logger_impulse`, Option). Bei `As` nach 1 s der Benutzer aus `Ula` im selben Raum (gleicher Namensanfang bei zwei Geräten).
 - Zusatz-Entitäten über Suffix in der unique_id (`<key>|armed`, `<key>|event`); Option aus → Zusatz-Entitäten werden entfernt; Umbenennung übernimmt auch die Zusatz-Entitäten.
 
+## Umgesetzt in 0.2.8 („mach es“ am 04.12.2026)
+- **CodeQL-Meldung „Binding a socket to all network interfaces“** (config_flow.py, Port-Test) behoben.
+- Neue Option **Empfangsadresse**: Automatisch (Standard, Hauptadresse von HA), eine eigene Adresse von HA oder Alle Netzwerkkarten (nicht empfohlen). Port-Test und Empfänger nutzen dieselbe Adresse. Bestehende Einrichtungen wechseln auch auf Automatisch.
+- Neue Reparatur-Meldung **„Empfänger einschränken“** (Option, Standard ein): solange kein Absender-Filter gesetzt ist oder auf allen Netzwerkkarten empfangen wird. Der Dialog schlägt den Absender mit den meisten Datagrammen vor und speichert Adresse + Filter.
+
 ## Ergebnisse vom ersten Test (01.12.2026, Beispieldaten)
 - Zeile: `<Datum Zeit>;<Objekt-Bezeichnung>;HA;Raum;Name;Mo;1` – Objekt-Bezeichnung kommt automatisch mit, kein Miniserver- oder Logger-Name. Parser passt.
 - `<v>` ist der offizielle Platzhalter und liefert bei Digitalwerten 1 und 0 → **ein** Text in „Meldung bei EIN/Analogänderung“ reicht.

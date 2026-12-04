@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "loxone_logger"
-VERSION = "0.2.7"
+VERSION = "0.2.8"
 PLATFORMS = ["binary_sensor", "event", "sensor"]
 
 # setup (entry.data)
@@ -14,6 +14,8 @@ DEFAULT_PREFIX = "HA"
 
 # options (entry.options) – every option has a description in translations/*.json
 OPT_SOURCE = "allowed_source"  # only accept datagrams from this IP ("" = all)
+OPT_LISTEN = "listen_address"  # "auto" (main address of HA), one own IPv4 address, or 0.0.0.0 (all interfaces)
+OPT_OPEN_HINT = "open_receiver_hint"  # Repairs hint while the receiver accepts every sender or listens everywhere
 OPT_AUTO_ADOPT = "auto_adopt"  # new values become entities at once (else: confirm in Repairs)
 OPT_LEARN_LIGHTS = "learn_lights"  # learn the light kind from the values
 OPT_ASSIGN_AREAS = "assign_areas"  # put a new room device into the area with the same name
@@ -28,6 +30,8 @@ OPT_RENAME_SUGGEST = "rename_suggest"  # suggest in Repairs that a new value is 
 
 DEFAULTS: dict[str, object] = {
     OPT_SOURCE: "",
+    OPT_LISTEN: "auto",  # also for entries from 0.2.7 and older: they listened on all interfaces before
+    OPT_OPEN_HINT: True,
     OPT_AUTO_ADOPT: True,
     OPT_LEARN_LIGHTS: True,
     OPT_ASSIGN_AREAS: True,

@@ -1,7 +1,8 @@
-"""Fix flows for the Repairs dashboard: new values, orphans and renamed values."""
+"""Fix flows for the Repairs dashboard: new values, orphans, renamed values and the open receiver."""
 
 from __future__ import annotations
 
+import ipaddress
 from typing import Any
 
 import voluptuous as vol
@@ -10,7 +11,10 @@ from homeassistant.components.repairs import RepairsFlow
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 
+from .const import OPT_LISTEN, OPT_SOURCE
 from .hub import Hub
+from .logic import net
+from .netinfo import async_listen_field
 
 FIELD_KEYS = "values"
 FIELD_DISCARD = "discard_rest"
@@ -101,10 +105,60 @@ class RenameFlow(_BaseFlow):
         )
 
 
+class OpenReceiverFlow(_BaseFlow):
+    """The receiver accepts every sender or listens on all interfaces: limit it."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> data_entry_flow.FlowResult:
+        hub = _hub(self.hass, self.data)
+        if hub is None:
+            return self._gone()
+        current_listen = str(hub.opts[OPT_LISTEN])
+        current_source = str(hub.opts[OPT_SOURCE] or "")
+        if not hub.open_reasons:
+            return self.async_abort(reason="nothing_left")
+        choices, listen_field = await async_listen_field(self.hass, current_listen)
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            listen = net.check_listen(user_input.get(OPT_LISTEN), choices)
+            source = str(user_input.get(OPT_SOURCE, "") or "").strip()
+            if listen is None:
+                errors[OPT_LISTEN] = "bad_listen"
+            if not source:
+                errors[OPT_SOURCE] = "need_source"
+            else:
+                try:
+                    source = str(ipaddress.ip_address(source))
+                except ValueError:
+                    errors[OPT_SOURCE] = "bad_source"
+            if not errors and listen is not None:
+                hub.limit_receiver(listen, source)  # reloads; the issue comes back only if still needed
+                return self.async_create_entry(data={})
+        # suggest: automatic address instead of all interfaces, and the sender that sent the most datagrams
+        listen_default = net.LISTEN_AUTO if current_listen == net.ANY_IPV4 else current_listen
+        source_default = current_source or hub.senders.suggestion()
+        if user_input is not None:
+            listen_default = str(user_input.get(OPT_LISTEN, listen_default))
+            source_default = str(user_input.get(OPT_SOURCE, source_default))
+        schema = vol.Schema(
+            {
+                vol.Required(OPT_LISTEN, default=listen_default): listen_field,
+                vol.Optional(OPT_SOURCE, default=source_default): str,
+            }
+        )
+        return self.async_show_form(
+            step_id="init",
+            data_schema=schema,
+            errors=errors,
+            description_placeholders={"sender": hub.senders.suggestion() or "–", "port": str(hub.port)},
+        )
+
+
 async def async_create_fix_flow(hass: HomeAssistant, issue_id: str, data: dict[str, Any] | None) -> RepairsFlow:
     kind = (data or {}).get("kind")
     if kind == "pending":
         return PendingFlow(data)
     if kind == "orphans":
         return OrphansFlow(data)
+    if kind == "open_receiver":
+        return OpenReceiverFlow(data)
     return RenameFlow(data)

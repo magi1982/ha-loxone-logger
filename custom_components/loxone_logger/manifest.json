@@ -6,6 +6,7 @@
   ],
   "config_flow": true,
   "dependencies": [
+    "network",
     "repairs"
   ],
   "documentation": "https://github.com/magi1982/ha-loxone-logger",
@@ -13,5 +14,5 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/magi1982/ha-loxone-logger/issues",
   "requirements": [],
-  "version": "0.2.7"
+  "version": "0.2.8"
 }

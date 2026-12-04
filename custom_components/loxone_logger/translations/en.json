@@ -7,12 +7,14 @@
         "data": {
           "port": "UDP port",
           "prefix": "Prefix",
-          "allowed_source": "Accept only this sender (IP address)"
+          "allowed_source": "Accept only this sender (IP address)",
+          "listen_address": "Receiver address"
         },
         "data_description": {
           "port": "The port that the Loxone logger sends to. Use a free port above 1024.",
           "prefix": "The first field of every logger text, for example HA in HA;Office;Motion;Mo;1. Letters and digits only.",
-          "allowed_source": "Recommended: the IP address of your Miniserver. Leave empty to accept every sender."
+          "allowed_source": "Recommended: the IP address of your Miniserver. Leave empty to accept every sender.",
+          "listen_address": "The address of Home Assistant that Loxone sends to. Automatic (recommended) takes the main address and finds it again after a change. All interfaces accepts lines on every network of Home Assistant – use it only if Loxone sends to another address."
         }
       }
     },
@@ -20,7 +22,9 @@
       "bad_prefix": "Use 1 to 8 letters or digits.",
       "bad_source": "This is not a valid IP address.",
       "reserved_port": "Loxone uses this port. Choose another port.",
-      "port_in_use": "Another program uses this port. Choose another port."
+      "port_in_use": "Another program uses this port. Choose another port.",
+      "bad_listen": "Select an address from the list.",
+      "no_address": "Home Assistant has no IPv4 address. Check Settings → System → Network, or select another address."
     },
     "abort": {
       "already_configured": "This UDP port is already set up."
@@ -32,6 +36,8 @@
         "title": "Loxone Logger options",
         "data": {
           "allowed_source": "Accept only this sender (IP address)",
+          "listen_address": "Receiver address",
+          "open_receiver_hint": "Warn about an open receiver",
           "auto_adopt": "Create new values at once",
           "learn_lights": "Detect the light kind automatically",
           "assign_areas": "Assign rooms to areas",
@@ -46,6 +52,8 @@
         },
         "data_description": {
           "allowed_source": "Recommended: the IP address of your Miniserver. Leave empty to accept every sender.",
+          "listen_address": "The address of Home Assistant that Loxone sends to. Automatic (recommended) takes the main address and finds it again after a change. All interfaces accepts lines on every network of Home Assistant – use it only if Loxone sends to another address.",
+          "open_receiver_hint": "On (recommended): Repairs shows a message while the receiver accepts every sender or listens on all interfaces. The message helps you to limit the receiver.",
           "auto_adopt": "On: a new value becomes an entity at once. Off: new values wait in Repairs until you confirm them.",
           "learn_lights": "For the code Lc, the integration learns from the values if the light is a switch, dimmer, RGB or tunable white. Off: only Lc.sw, Lc.dim, Lc.rgb and Lc.tw set the kind.",
           "assign_areas": "A new room device goes into the area with the same name. Existing devices do not change.",
@@ -61,7 +69,8 @@
       }
     },
     "error": {
-      "bad_source": "This is not a valid IP address."
+      "bad_source": "This is not a valid IP address.",
+      "bad_listen": "Select an address from the list."
     }
   },
   "entity": {
@@ -183,6 +192,34 @@
     "problems": {
       "title": "Loxone lines are not taken",
       "description": "Home Assistant does not take the lines of {count} Loxone objects, or takes them without type. Change the logger text in Loxone Config:\n\n{list}\n\nThe message goes away when no such line arrived for 24 hours. The diagnostic sensor “Problems” shows the full list."
+    },
+    "open_receiver": {
+      "title": "Loxone Logger: limit the receiver (UDP {port})",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Limit the receiver",
+            "description": "The receiver on UDP port {port} accepts more than needed: every device in your network can send values to Home Assistant. Select the address that Loxone sends to and enter the IP address of your Miniserver. Most datagrams came from: {sender}.",
+            "data": {
+              "listen_address": "Receiver address",
+              "allowed_source": "Accept only this sender (IP address)"
+            },
+            "data_description": {
+              "listen_address": "The address of Home Assistant that Loxone sends to. Automatic (recommended) takes the main address and finds it again after a change. All interfaces accepts lines on every network of Home Assistant – use it only if Loxone sends to another address.",
+              "allowed_source": "The IP address of your Miniserver. The field shows the sender that sent the most datagrams."
+            }
+          }
+        },
+        "error": {
+          "bad_listen": "Select an address from the list.",
+          "need_source": "Enter the IP address of your Miniserver.",
+          "bad_source": "This is not a valid IP address."
+        },
+        "abort": {
+          "not_loaded": "The integration is not loaded.",
+          "nothing_left": "The receiver is already limited."
+        }
+      }
     }
   }
 }

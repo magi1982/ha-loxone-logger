@@ -7,12 +7,14 @@
         "data": {
           "port": "UDP-Port",
           "prefix": "Kennung",
-          "allowed_source": "Nur diesen Absender annehmen (IP-Adresse)"
+          "allowed_source": "Nur diesen Absender annehmen (IP-Adresse)",
+          "listen_address": "Empfangsadresse"
         },
         "data_description": {
           "port": "Der Port, an den der Loxone-Logger sendet. Nimm einen freien Port über 1024.",
           "prefix": "Das erste Feld in jedem Logger-Text, zum Beispiel HA in HA;Buero;BWM;Mo;1. Nur Buchstaben und Ziffern.",
-          "allowed_source": "Empfohlen: die IP-Adresse deines Miniservers. Leer lassen, um jeden Absender anzunehmen."
+          "allowed_source": "Empfohlen: die IP-Adresse deines Miniservers. Leer lassen, um jeden Absender anzunehmen.",
+          "listen_address": "Die Adresse von Home Assistant, an die Loxone sendet. Automatisch (empfohlen) nimmt die Hauptadresse und findet sie nach einer Änderung wieder. Alle Netzwerkkarten nimmt Zeilen in jedem Netz von Home Assistant an – nimm das nur, wenn Loxone an eine andere Adresse sendet."
         }
       }
     },
@@ -20,7 +22,9 @@
       "bad_prefix": "Nimm 1 bis 8 Buchstaben oder Ziffern.",
       "bad_source": "Das ist keine gültige IP-Adresse.",
       "reserved_port": "Loxone nutzt diesen Port. Wähle einen anderen Port.",
-      "port_in_use": "Ein anderes Programm nutzt diesen Port. Wähle einen anderen Port."
+      "port_in_use": "Ein anderes Programm nutzt diesen Port. Wähle einen anderen Port.",
+      "bad_listen": "Wähle eine Adresse aus der Liste.",
+      "no_address": "Home Assistant hat keine IPv4-Adresse. Prüfe Einstellungen → System → Netzwerk oder wähle eine andere Adresse."
     },
     "abort": {
       "already_configured": "Dieser UDP-Port ist schon eingerichtet."
@@ -32,6 +36,8 @@
         "title": "Loxone Logger – Optionen",
         "data": {
           "allowed_source": "Nur diesen Absender annehmen (IP-Adresse)",
+          "listen_address": "Empfangsadresse",
+          "open_receiver_hint": "Vor offenem Empfänger warnen",
           "auto_adopt": "Neue Werte sofort anlegen",
           "learn_lights": "Lichtart automatisch erkennen",
           "assign_areas": "Räume den Bereichen zuordnen",
@@ -46,6 +52,8 @@
         },
         "data_description": {
           "allowed_source": "Empfohlen: die IP-Adresse deines Miniservers. Leer lassen, um jeden Absender anzunehmen.",
+          "listen_address": "Die Adresse von Home Assistant, an die Loxone sendet. Automatisch (empfohlen) nimmt die Hauptadresse und findet sie nach einer Änderung wieder. Alle Netzwerkkarten nimmt Zeilen in jedem Netz von Home Assistant an – nimm das nur, wenn Loxone an eine andere Adresse sendet.",
+          "open_receiver_hint": "Ein (empfohlen): Reparaturen zeigt eine Meldung, solange der Empfänger jeden Absender annimmt oder auf allen Netzwerkkarten empfängt. Die Meldung hilft dir, den Empfänger einzuschränken.",
           "auto_adopt": "Ein: Ein neuer Wert wird sofort eine Entität. Aus: Neue Werte warten unter Reparaturen, bis du sie bestätigst.",
           "learn_lights": "Beim Kürzel Lc lernt die Integration aus den Werten, ob das Licht ein Schalter, Dimmer, RGB oder Tunable White ist. Aus: Nur Lc.sw, Lc.dim, Lc.rgb und Lc.tw legen die Art fest.",
           "assign_areas": "Ein neues Raum-Gerät kommt in den Bereich mit dem gleichen Namen. Bestehende Geräte ändern sich nicht.",
@@ -61,7 +69,8 @@
       }
     },
     "error": {
-      "bad_source": "Das ist keine gültige IP-Adresse."
+      "bad_source": "Das ist keine gültige IP-Adresse.",
+      "bad_listen": "Wähle eine Adresse aus der Liste."
     }
   },
   "entity": {
@@ -183,6 +192,34 @@
     "problems": {
       "title": "Loxone-Zeilen werden nicht angenommen",
       "description": "Home Assistant nimmt die Zeilen von {count} Loxone-Objekten nicht an oder nimmt sie ohne Typ an. Ändere den Logger-Text in Loxone Config:\n\n{list}\n\nDie Meldung verschwindet, wenn 24 Stunden lang keine solche Zeile mehr kam. Der Diagnose-Sensor „Probleme“ zeigt die ganze Liste."
+    },
+    "open_receiver": {
+      "title": "Loxone Logger: Empfänger einschränken (UDP {port})",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Empfänger einschränken",
+            "description": "Der Empfänger auf UDP-Port {port} nimmt mehr an als nötig: Jedes Gerät in deinem Netz kann Werte an Home Assistant senden. Wähle die Adresse, an die Loxone sendet, und gib die IP-Adresse deines Miniservers ein. Die meisten Datagramme kamen von: {sender}.",
+            "data": {
+              "listen_address": "Empfangsadresse",
+              "allowed_source": "Nur diesen Absender annehmen (IP-Adresse)"
+            },
+            "data_description": {
+              "listen_address": "Die Adresse von Home Assistant, an die Loxone sendet. Automatisch (empfohlen) nimmt die Hauptadresse und findet sie nach einer Änderung wieder. Alle Netzwerkkarten nimmt Zeilen in jedem Netz von Home Assistant an – nimm das nur, wenn Loxone an eine andere Adresse sendet.",
+              "allowed_source": "Die IP-Adresse deines Miniservers. Das Feld zeigt den Absender, der die meisten Datagramme gesendet hat."
+            }
+          }
+        },
+        "error": {
+          "bad_listen": "Wähle eine Adresse aus der Liste.",
+          "need_source": "Gib die IP-Adresse deines Miniservers ein.",
+          "bad_source": "Das ist keine gültige IP-Adresse."
+        },
+        "abort": {
+          "not_loaded": "Die Integration ist nicht geladen.",
+          "nothing_left": "Der Empfänger ist schon eingeschränkt."
+        }
+      }
     }
   }
 }

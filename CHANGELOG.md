@@ -2,6 +2,16 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [0.2.8] – 2026-12-04
+### Security
+- The receiver no longer listens on all network interfaces. New option **Receiver address**: *Automatic* (default, the main address of Home Assistant), one address of Home Assistant, or *All interfaces* (not recommended). The port test in the setup uses the same address. Fixes the CodeQL alert “Binding a socket to all network interfaces”.
+- New Repairs message “Limit the receiver”: it shows while the receiver accepts every sender or listens on all interfaces. The fix dialog suggests the sender that sent the most datagrams (normally the Miniserver) and saves the address and the sender filter. New option **Warn about an open receiver** (on by default).
+
+### Changed
+- Existing setups also change to *Automatic*. If Loxone sends to another address of Home Assistant, select this address (or *All interfaces*) in the options.
+- Diagnostics: the receiver address is redacted. New fields `listen_mode`, `open_reasons` and `senders_seen` (a number, no addresses).
+- `network` is now a dependency of the integration.
+
 ## [0.2.7] – 2026-12-01
 ### Fixed
 - `Pos` and `Slat` (blinds, gates): Loxone sends 0…1. The sensor now shows 0…100 % (0.5 → 50 %). A value above 1 is taken as percent already and stays as it is.

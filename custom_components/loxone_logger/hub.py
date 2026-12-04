@@ -42,6 +42,8 @@ from .const import (
     OPT_IMPULSE_EVENTS,
     OPT_LEARN_LIGHTS,
     OPT_LIMIT,
+    OPT_LISTEN,
+    OPT_OPEN_HINT,
     OPT_ORPHAN_DAYS,
     OPT_ORPHAN_DELETE,
     OPT_PROBLEM_ISSUE,
@@ -54,9 +56,10 @@ from .const import (
     STATS_INTERVAL,
     STORAGE_VERSION,
 )
-from .logic import codes, problems
+from .logic import codes, net, problems
 from .logic.lineparser import Record, Rejected, parse_datagram
 from .logic.model import RENAME_MIN_VALUES, Entry, Model, area_key
+from .netinfo import async_resolve
 
 LOG = logging.getLogger(__package__)
 
@@ -135,6 +138,8 @@ class Hub:
         self._problems_shown = -1  # version of the problem log that the sensor shows
         self._issue_shown: tuple | None = None  # objects and reasons in the Repairs issue
         self._rename_checked: set[str] = set()
+        self.senders = net.SenderLog()  # senders while no sender filter is set (suggestion in Repairs)
+        self.listen_host: str | None = None
 
     # ---------- identities
 
@@ -159,15 +164,16 @@ class Hub:
 
     async def async_start_listener(self) -> None:
         loop = asyncio.get_running_loop()
+        # Listen only on the address that Loxone sends to (option; default: the main address of Home Assistant).
+        host = await async_resolve(self.hass, str(self.opts[OPT_LISTEN]))
+        if host is None:
+            raise ConfigEntryNotReady("Home Assistant has no IPv4 address to listen on (yet)")
         try:
-            # Loxone sends to the HA host address, so we must listen on all interfaces. Read-only, validated input.
-            self._transport, _ = await loop.create_datagram_endpoint(
-                lambda: _Protocol(self),
-                local_addr=("0.0.0.0", self.port),  # noqa: S104  # nosec B104
-            )
+            self._transport, _ = await loop.create_datagram_endpoint(lambda: _Protocol(self), local_addr=(host, self.port))
         except OSError as err:
-            raise ConfigEntryNotReady(f"UDP port {self.port} is not free: {err}") from err
-        LOG.debug("Listening on UDP port %s", self.port)
+            raise ConfigEntryNotReady(f"UDP port {self.port} on {host} is not free: {err}") from err
+        self.listen_host = host
+        LOG.debug("Listening on %s, UDP port %s", host, self.port)
 
     @callback
     def start_timers(self) -> None:
@@ -178,6 +184,7 @@ class Hub:
         self._update_problem_issue()
         self._check_orphans()
         self._update_pending_issue()
+        self._update_open_issue()
         self._cleanup_extras()
 
     @callback
@@ -370,7 +377,9 @@ class Hub:
         self.stats.datagrams += 1
         self._stats_dirty = True
         allowed = str(self.opts[OPT_SOURCE] or "")
-        if allowed and sender != allowed:
+        if not allowed:
+            self.senders.add(sender)
+        elif sender != allowed:
             self.stats.ignored_sender += 1
             self.stats.last_ignored_sender = sender
             self.problems.add(problems.IGNORED_SENDER, problems.Parts("", "", "", ""), sender, time.time(), detail=sender)
@@ -527,6 +536,35 @@ class Hub:
             translation_placeholders={"count": str(len(self.problems)), "list": self.problems.summary(self.language)},
         )
 
+    # ---------- Repairs: open receiver
+
+    @property
+    def open_reasons(self) -> list[str]:
+        return net.open_reasons(str(self.opts[OPT_LISTEN]), str(self.opts[OPT_SOURCE] or ""))
+
+    @callback
+    def _update_open_issue(self) -> None:
+        """Hint while the receiver accepts every sender or listens on all interfaces (option)."""
+        issue_id = f"open_receiver_{self.entry_id}"
+        if not self.opts[OPT_OPEN_HINT] or not self.open_reasons:
+            ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+            return
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            issue_id,
+            is_fixable=True,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="open_receiver",
+            translation_placeholders={"port": str(self.port)},
+            data={"entry_id": self.entry_id, "kind": "open_receiver"},
+        )
+
+    @callback
+    def limit_receiver(self, listen: str, source: str) -> None:
+        """Save the receiver address and the sender filter. The update listener reloads the entry."""
+        self.hass.config_entries.async_update_entry(self.entry, options={**self.entry.options, OPT_LISTEN: listen, OPT_SOURCE: source})
+
     @callback
     def _clear_rename_issues(self) -> None:
         """Rename suggestions do not survive a restart (and the option may be off). Before 0.2.5 the rule was too loose."""
@@ -537,8 +575,9 @@ class Hub:
 
     @callback
     def refresh_issues(self) -> None:
-        """Create the pending and orphans issues again if they still apply."""
+        """Create the pending, open receiver and orphans issues again if they still apply."""
         self._update_pending_issue()
+        self._update_open_issue()
         self._check_orphans()
 
     # ---------- Repairs: rename
@@ -679,6 +718,10 @@ class Hub:
             "port": self.port,
             "prefix": self.prefix,
             "listening": self._transport is not None,
+            # no addresses here (privacy): only the kind of address and the number of senders
+            "listen_mode": {net.LISTEN_AUTO: "auto", net.ANY_IPV4: "all_interfaces"}.get(str(self.opts[OPT_LISTEN]), "address"),
+            "open_reasons": self.open_reasons,
+            "senders_seen": len(self.senders),
             "entries": len(self.model.entries),
             "pending": len(self.model.pending),
             "orphans": len(self.orphans),

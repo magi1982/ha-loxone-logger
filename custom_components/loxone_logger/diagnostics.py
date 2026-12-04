@@ -8,9 +8,9 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .const import OPT_SOURCE, VERSION
+from .const import OPT_LISTEN, OPT_SOURCE, VERSION
 
-TO_REDACT = {OPT_SOURCE}
+TO_REDACT = {OPT_LISTEN, OPT_SOURCE}
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:

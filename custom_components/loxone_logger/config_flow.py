@@ -25,22 +25,27 @@ from .const import (
     OPT_IMPULSE_EVENTS,
     OPT_LEARN_LIGHTS,
     OPT_LIMIT,
+    OPT_LISTEN,
+    OPT_OPEN_HINT,
     OPT_ORPHAN_DAYS,
     OPT_ORPHAN_DELETE,
     OPT_PROBLEM_ISSUE,
     OPT_RENAME_SUGGEST,
     OPT_SOURCE,
 )
+from .logic import net
 from .logic.lineparser import PREFIX_RE
+from .netinfo import async_listen_field, async_resolve
 
 # Ports that Loxone itself uses on the local network – never offer them.
 RESERVED_PORTS = {7070, 7071, 7091, 7095, 7700, 7707, 7777, 7788, 11883, 61263}
 
 
-def _port_free(port: int) -> bool:
+def _port_free(host: str, port: int) -> bool:
+    """Test if the receiver can use this address and port. Same address as the receiver; closed at once."""
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
-        sock.bind(("0.0.0.0", port))  # noqa: S104  # nosec B104 – only a test; closed at once
+        sock.bind((host, port))
     except OSError:
         return False
     finally:
@@ -64,25 +69,32 @@ class LoxoneLoggerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
         errors: dict[str, str] = {}
+        choices, listen_field = await async_listen_field(self.hass)
         if user_input is not None:
             port = int(user_input[CONF_PORT])
             prefix = str(user_input[CONF_PREFIX]).strip()
             source = _check_source(user_input.get(OPT_SOURCE, ""))
+            listen = net.check_listen(user_input.get(OPT_LISTEN, net.LISTEN_AUTO), choices)
             await self.async_set_unique_id(f"udp_{port}")
             self._abort_if_unique_id_configured()
             if not PREFIX_RE.match(prefix):
                 errors[CONF_PREFIX] = "bad_prefix"
             if source is None:
                 errors[OPT_SOURCE] = "bad_source"
-            if port in RESERVED_PORTS:
+            host = await async_resolve(self.hass, listen) if listen else None
+            if listen is None:
+                errors[OPT_LISTEN] = "bad_listen"
+            elif host is None:
+                errors[OPT_LISTEN] = "no_address"
+            elif port in RESERVED_PORTS:
                 errors[CONF_PORT] = "reserved_port"
-            elif not await self.hass.async_add_executor_job(_port_free, port):
+            elif not await self.hass.async_add_executor_job(_port_free, host, port):
                 errors[CONF_PORT] = "port_in_use"
             if not errors:
                 return self.async_create_entry(
                     title=f"Loxone Logger (UDP {port})",
                     data={CONF_PORT: port, CONF_PREFIX: prefix},
-                    options={**DEFAULTS, OPT_SOURCE: source},
+                    options={**DEFAULTS, OPT_SOURCE: source, OPT_LISTEN: listen},
                 )
         defaults = user_input or {}
         schema = vol.Schema(
@@ -92,6 +104,7 @@ class LoxoneLoggerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 ),
                 vol.Required(CONF_PREFIX, default=defaults.get(CONF_PREFIX, DEFAULT_PREFIX)): str,
                 vol.Optional(OPT_SOURCE, default=defaults.get(OPT_SOURCE, "")): str,
+                vol.Required(OPT_LISTEN, default=defaults.get(OPT_LISTEN, net.LISTEN_AUTO)): listen_field,
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
@@ -106,14 +119,20 @@ class LoxoneLoggerOptionsFlow(config_entries.OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
         errors: dict[str, str] = {}
         current = {**DEFAULTS, **self.config_entry.options}
+        choices, listen_field = await async_listen_field(self.hass, str(current[OPT_LISTEN]))
         if user_input is not None:
             source = _check_source(user_input.get(OPT_SOURCE, ""))
+            listen = net.check_listen(user_input.get(OPT_LISTEN), choices)
             if source is None:
                 errors[OPT_SOURCE] = "bad_source"
-            else:
+            if listen is None:
+                errors[OPT_LISTEN] = "bad_listen"
+            if not errors:
                 return self.async_create_entry(
                     data={
                         OPT_SOURCE: source,
+                        OPT_LISTEN: listen,
+                        OPT_OPEN_HINT: bool(user_input[OPT_OPEN_HINT]),
                         OPT_AUTO_ADOPT: bool(user_input[OPT_AUTO_ADOPT]),
                         OPT_LEARN_LIGHTS: bool(user_input[OPT_LEARN_LIGHTS]),
                         OPT_ASSIGN_AREAS: bool(user_input[OPT_ASSIGN_AREAS]),
@@ -140,6 +159,8 @@ class LoxoneLoggerOptionsFlow(config_entries.OptionsFlow):
         schema = vol.Schema(
             {
                 vol.Optional(OPT_SOURCE, default=current[OPT_SOURCE]): str,
+                vol.Required(OPT_LISTEN, default=current[OPT_LISTEN]): listen_field,
+                vol.Required(OPT_OPEN_HINT, default=current[OPT_OPEN_HINT]): bool,
                 vol.Required(OPT_AUTO_ADOPT, default=current[OPT_AUTO_ADOPT]): bool,
                 vol.Required(OPT_LEARN_LIGHTS, default=current[OPT_LEARN_LIGHTS]): bool,
                 vol.Required(OPT_ASSIGN_AREAS, default=current[OPT_ASSIGN_AREAS]): bool,

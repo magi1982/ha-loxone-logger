@@ -19,7 +19,7 @@ The Miniserver sends only changes and keeps no connection open. The load is very
 1. HACS → ⋮ → **Custom repositories** → add this repository, category **Integration**.
 2. Install **Loxone Logger** and restart Home Assistant.
 3. Settings → Devices & services → **Add integration** → *Loxone Logger*.
-4. Enter the UDP port (default `7000`), the prefix (default `HA`) and – recommended – the IP address of your Miniserver.
+4. Enter the UDP port (default `7000`), the prefix (default `HA`) and – recommended – the IP address of your Miniserver. Keep **Receiver address** on *Automatic*.
 
 ## Set up the logger in Loxone Config
 1. Periphery tree → **Messages** → add a **Logger**.
@@ -128,6 +128,8 @@ All options have a description in the dialog.
 | Option | Default | Effect |
 |---|---|---|
 | Accept only this sender | empty | Ignores datagrams from other IP addresses. Recommended. |
+| Receiver address | Automatic | The address of Home Assistant that receives the lines. *Automatic* takes the main address. *All interfaces* is not recommended. |
+| Warn about an open receiver | on | Repairs message while the receiver accepts every sender or listens on all interfaces. The fix dialog suggests the sender. |
 | Create new values at once | on | Off: new values wait in Repairs until you confirm them. |
 | Detect the light kind automatically | on | Learns the kind for `Lc`. |
 | Assign rooms to areas | on | A new room device goes into the area with the same name. |
@@ -168,7 +170,7 @@ python3 tools/send_lines.py <ha-ip> 7000 demo
 ```
 
 ## Limits
-- UDP has no authentication. Use the sender filter and do not open the port to the internet. See [SECURITY.md](SECURITY.md).
+- UDP has no authentication. Use the sender filter, keep the receiver address on *Automatic* and do not open the port to the internet. See [SECURITY.md](SECURITY.md).
 - The logger sends and forgets. If Home Assistant restarts during a change, it misses that change. The last known value is restored.
 - Version 0.1 only reads. Lights are not switchable yet.
 
@@ -196,7 +198,7 @@ Der Miniserver sendet nur Änderungen und hält keine Verbindung offen. Die Last
 1. HACS → ⋮ → **Benutzerdefinierte Repositories** → dieses Repository hinzufügen, Kategorie **Integration**.
 2. **Loxone Logger** installieren und Home Assistant neu starten.
 3. Einstellungen → Geräte & Dienste → **Integration hinzufügen** → *Loxone Logger*.
-4. UDP-Port (Standard `7000`), Kennung (Standard `HA`) und – empfohlen – die IP-Adresse deines Miniservers eingeben.
+4. UDP-Port (Standard `7000`), Kennung (Standard `HA`) und – empfohlen – die IP-Adresse deines Miniservers eingeben. Lass die **Empfangsadresse** auf *Automatisch*.
 
 ## Logger in Loxone Config einrichten
 1. Peripheriebaum → **Mitteilungen** → **Logger** hinzufügen.
@@ -305,6 +307,8 @@ Alle Optionen haben im Dialog eine Beschreibung.
 | Option | Standard | Wirkung |
 |---|---|---|
 | Nur diesen Absender annehmen | leer | Ignoriert Datagramme von anderen IP-Adressen. Empfohlen. |
+| Empfangsadresse | Automatisch | Die Adresse von Home Assistant, die die Zeilen empfängt. *Automatisch* nimmt die Hauptadresse. *Alle Netzwerkkarten* ist nicht empfohlen. |
+| Vor offenem Empfänger warnen | ein | Meldung unter Reparaturen, solange der Empfänger jeden Absender annimmt oder auf allen Netzwerkkarten empfängt. Der Dialog schlägt den Absender vor. |
 | Neue Werte sofort anlegen | ein | Aus: Neue Werte warten unter Reparaturen, bis du sie bestätigst. |
 | Lichtart automatisch erkennen | ein | Lernt die Art bei `Lc`. |
 | Räume den Bereichen zuordnen | ein | Ein neues Raum-Gerät kommt in den Bereich mit gleichem Namen. |
@@ -345,7 +349,7 @@ python3 tools/send_lines.py <ha-ip> 7000 demo
 ```
 
 ## Grenzen
-- UDP hat keine Anmeldung. Nutze den Absender-Filter und öffne den Port nicht ins Internet. Siehe [SECURITY.md](SECURITY.md).
+- UDP hat keine Anmeldung. Nutze den Absender-Filter, lass die Empfangsadresse auf *Automatisch* und öffne den Port nicht ins Internet. Siehe [SECURITY.md](SECURITY.md).
 - Der Logger sendet und vergisst. Startet Home Assistant während einer Änderung neu, fehlt diese Änderung. Der letzte bekannte Wert wird wiederhergestellt.
 - Version 0.1 liest nur. Lichter sind noch nicht schaltbar.
 
