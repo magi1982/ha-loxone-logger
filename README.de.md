@@ -5,7 +5,7 @@
 # Loxone Logger für Home Assistant
 
 <p align="center">
-  <a href="https://github.com/magi1982/ha-loxone-logger/releases"><img src="https://img.shields.io/badge/version-0.3.0-1E63E9" alt="Version"></a>
+  <a href="https://github.com/magi1982/ha-loxone-logger/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmagi1982%2Fha-loxone-logger%2Fmain%2Fcustom_components%2Floxone_logger%2Fmanifest.json&amp;query=%24.version&amp;label=version&amp;color=1E63E9" alt="Version"></a>
   <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-2025.1%2B-18A0D8" alt="Home Assistant"></a>
   <a href="https://github.com/magi1982/ha-loxone-logger/actions/workflows/ci.yaml"><img src="https://github.com/magi1982/ha-loxone-logger/actions/workflows/ci.yaml/badge.svg" alt="CI"></a>
   <a href="https://github.com/magi1982/ha-loxone-logger/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E" alt="License: MIT"></a>
@@ -14,7 +14,7 @@
 
 <p align="center">🇬🇧 <a href="README.md">English</a> · 🇩🇪 <b>Deutsch</b></p>
 
-> Stand: **0.3.0** · Home Assistant 2025.1 oder neuer · Qualitätsstufe: **Platinum** (Selbsteinschätzung, siehe [quality_scale.yaml](custom_components/loxone_logger/quality_scale.yaml))
+> Stand: Home Assistant 2025.1 oder neuer · Qualitätsstufe: **Platinum** (Selbsteinschätzung, siehe [quality_scale.yaml](custom_components/loxone_logger/quality_scale.yaml))
 
 Loxone Logger holt **jeden** Loxone-Wert nach Home Assistant: Eingänge, Ausgänge, jeden einzelnen Lichtkreis, Relais, Sensoren. Du musst die Werte **nicht** in der Loxone-App anzeigen und brauchst **keine** virtuellen Ausgänge. Der Miniserver sendet jede Änderung mit seinem eigenen **Logger** per UDP. Die Integration hört nur zu. Sie sendet nie Befehle an Loxone.
 
