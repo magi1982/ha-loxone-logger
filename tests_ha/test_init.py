@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 from typing import Any
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers import area_registry as ar
@@ -15,7 +15,7 @@ from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_capture_events, async_fire_time_changed
 
-from custom_components.loxone_logger.const import DOMAIN, EVENT_IMPULSE, EVENT_RECEIVED, OPT_LISTEN, OPT_SOURCE
+from custom_components.loxone_logger.const import DOMAIN, EVENT_IMPULSE, EVENT_RECEIVED, OPT_SOURCE
 from custom_components.loxone_logger.diagnostics import async_get_config_entry_diagnostics
 
 from .conftest import HA_IP, MINISERVER, send
@@ -45,9 +45,6 @@ async def test_port_busy_retries(hass: Any, entry: MockConfigEntry, udp: AsyncMo
 
 
 async def test_no_address_retries(hass: Any, entry: MockConfigEntry, udp: AsyncMock) -> None:
-    hass.config_entries.async_update_entry(entry, options={**entry.options, OPT_LISTEN: "auto"})
-    from unittest.mock import patch
-
     with (
         patch("homeassistant.components.network.async_get_adapters", AsyncMock(return_value=[])),
         patch("homeassistant.components.network.async_get_source_ip", AsyncMock(return_value=None)),
@@ -105,7 +102,7 @@ async def test_events(hass: Any, entry: MockConfigEntry, udp: AsyncMock) -> None
     await hass.async_block_till_done()
     received = async_capture_events(hass, EVENT_RECEIVED)
     impulses = async_capture_events(hass, EVENT_IMPULSE)
-    send(hass, entry, "HA;Door;Code;NFC.Ula;Lea", "HA;Door;Code;NFC.As;1")
+    send(hass, entry, "HA;Door;Touch_user;NFC.Ula;Lea", "HA;Door;Touch_ok;NFC.As;1")
     await hass.async_block_till_done()
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=2))
     await hass.async_block_till_done()
@@ -163,3 +160,38 @@ async def test_limit_issue(hass: Any, entry: MockConfigEntry, udp: AsyncMock) ->
     await hass.async_block_till_done()
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"limit_{entry.entry_id}") is not None
     assert entry.runtime_data.stats.limit_hits >= 1
+
+
+async def test_lights_move_and_replace(hass: Any, loaded: MockConfigEntry) -> None:
+    hub = loaded.runtime_data
+    send(hass, loaded, "HA;Office;Spot;Lc;50;#17", "HA;Office;Strip;Lc.rgb;1152932499723150336")
+    await hass.async_block_till_done()
+    send(hass, loaded, "HA;Hall;Spot;Lc;0;#17")  # fixed id: the light moved to another room
+    await hass.async_block_till_done()
+    spot = next(e for e in hub.model.entries.values() if e.fixed_id == "17")
+    assert spot.room == "Hall"
+    send(hass, loaded, "HA;Office;Motion;Mo;1")
+    send(hass, loaded, "HA;Office;Motion;AI;5")  # the same object now sends another kind of value
+    await hass.async_block_till_done()
+    assert len([e for e in hub.model.entries.values() if e.name == "Motion"]) == 1
+
+
+async def test_switching_off_the_armed_sensor_removes_it(hass: Any, loaded: MockConfigEntry) -> None:
+    send(hass, loaded, "HA;House;Alarm;AL.S;2")
+    await hass.async_block_till_done()
+    reg = er.async_get(hass)
+    assert any(e.domain == "binary_sensor" for e in er.async_entries_for_config_entry(reg, loaded.entry_id))
+    hass.config_entries.async_update_entry(loaded, options={**loaded.options, "alarm_armed_sensor": False})
+    await hass.async_block_till_done()
+    assert not any(e.domain == "binary_sensor" for e in er.async_entries_for_config_entry(reg, loaded.entry_id))
+
+
+async def test_diagnostic_sensors_update(hass: Any, loaded: MockConfigEntry) -> None:
+    send(hass, loaded, "HA;Office;Motion;Mo;1", "HA;Off ice;X;Mo;1")
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=30))
+    await hass.async_block_till_done()
+    states = {s.entity_id: s for s in hass.states.async_all("sensor")}
+    received = next(s for i, s in states.items() if i.endswith("_received_values"))
+    assert received.state == "1"
+    problems = next(s for i, s in states.items() if i.endswith("_problems"))
+    assert problems.state == "1" and problems.attributes["objects"]

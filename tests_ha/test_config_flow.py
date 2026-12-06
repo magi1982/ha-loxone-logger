@@ -10,7 +10,12 @@ from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.loxone_logger.config_flow import _check_source, _port_free
+from custom_components.loxone_logger.config_flow import (
+    LoxoneLoggerConfigFlow,
+    LoxoneLoggerOptionsFlow,
+    _check_source,
+    _port_free,
+)
 from custom_components.loxone_logger.const import (
     CONF_PORT,
     CONF_PREFIX,
@@ -20,6 +25,7 @@ from custom_components.loxone_logger.const import (
     OPT_LISTEN,
     OPT_SOURCE,
 )
+from custom_components.loxone_logger.netinfo import async_main_address, async_own_addresses
 
 from .conftest import HA_IP, MINISERVER
 
@@ -50,7 +56,6 @@ async def test_user_creates_entry(hass: Any) -> None:
     [
         ({CONF_PREFIX: "H A"}, CONF_PREFIX, "bad_prefix"),
         ({OPT_SOURCE: "miniserver"}, OPT_SOURCE, "bad_source"),
-        ({OPT_LISTEN: "203.0.113.9"}, OPT_LISTEN, "bad_listen"),
         ({CONF_PORT: 7777}, CONF_PORT, "reserved_port"),
     ],
 )
@@ -82,13 +87,24 @@ async def test_user_no_address(hass: Any) -> None:
     assert result["errors"] == {OPT_LISTEN: "no_address"}
 
 
-async def test_user_network_errors_do_not_break_the_dialog(hass: Any) -> None:
-    with (
-        patch("homeassistant.components.network.async_get_adapters", AsyncMock(side_effect=RuntimeError)),
-        patch("homeassistant.components.network.async_get_source_ip", AsyncMock(side_effect=RuntimeError)),
-    ):
-        result = await _start(hass)
-    assert result["type"] is FlowResultType.FORM
+async def test_network_errors_give_no_addresses(hass: Any) -> None:
+    with patch("custom_components.loxone_logger.netinfo.network") as network:
+        network.async_get_adapters = AsyncMock(side_effect=RuntimeError)
+        network.async_get_source_ip = AsyncMock(side_effect=RuntimeError)
+        assert await async_own_addresses(hass) == []
+        assert await async_main_address(hass) is None
+
+
+async def test_listen_value_outside_the_list(hass: Any, entry: MockConfigEntry) -> None:
+    """The dropdown allows only listed values; the server checks again (old or changed adapters)."""
+    flow = LoxoneLoggerConfigFlow()
+    flow.hass = hass
+    flow.handler = DOMAIN
+    flow.context = {"source": config_entries.SOURCE_USER}
+    result = await flow.async_step_user({**USER, CONF_PORT: 7005, OPT_LISTEN: "203.0.113.9"})
+    assert result["errors"] == {OPT_LISTEN: "bad_listen"}
+    result = await flow._async_check_same_port({**USER, OPT_LISTEN: "203.0.113.9"}, ["auto"])
+    assert result[0] == {OPT_LISTEN: "bad_listen"}
 
 
 async def test_user_already_configured(hass: Any, entry: MockConfigEntry) -> None:
@@ -142,7 +158,6 @@ async def test_reconfigure_to_a_port_that_is_set_up(hass: Any, entry: MockConfig
     [
         ({CONF_PREFIX: "!"}, CONF_PREFIX, "bad_prefix"),
         ({OPT_SOURCE: "x"}, OPT_SOURCE, "bad_source"),
-        ({OPT_LISTEN: "203.0.113.9"}, OPT_LISTEN, "bad_listen"),
     ],
 )
 async def test_reconfigure_errors(hass: Any, entry: MockConfigEntry, changes: dict[str, Any], field: str, error: str) -> None:
@@ -201,9 +216,18 @@ async def test_options(hass: Any, entry: MockConfigEntry) -> None:
 
 async def test_options_errors(hass: Any, entry: MockConfigEntry) -> None:
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {**OPTIONS, OPT_SOURCE: "x", OPT_LISTEN: "203.0.113.9"})
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {**OPTIONS, OPT_SOURCE: "x"})
     assert result["type"] is FlowResultType.FORM
-    assert result["errors"] == {OPT_SOURCE: "bad_source", OPT_LISTEN: "bad_listen"}
+    assert result["errors"] == {OPT_SOURCE: "bad_source"}
+
+
+async def test_options_listen_outside_the_list(hass: Any, entry: MockConfigEntry) -> None:
+    flow = LoxoneLoggerOptionsFlow()
+    flow.hass = hass
+    flow.handler = entry.entry_id
+    with patch.object(LoxoneLoggerOptionsFlow, "config_entry", entry):
+        result = await flow.async_step_init({**OPTIONS, OPT_LISTEN: "203.0.113.9"})
+    assert result["errors"] == {OPT_LISTEN: "bad_listen"}
 
 
 # ------------------------------------------------------------------ helpers
