@@ -18,6 +18,18 @@
 
 Loxone Logger holt **jeden** Loxone-Wert nach Home Assistant: Eingänge, Ausgänge, jeden einzelnen Lichtkreis, Relais, Sensoren. Du musst die Werte **nicht** in der Loxone-App anzeigen und brauchst **keine** virtuellen Ausgänge. Der Miniserver sendet jede Änderung mit seinem eigenen **Logger** per UDP. Die Integration hört nur zu. Sie sendet nie Befehle an Loxone.
 
+## Das Wichtigste
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-01-hub-devices.png" width="100%" alt="Ein Gerät pro Raum"><br><b>Ein Gerät pro Raum</b><br><sub>Jeder Loxone-Raum wird ein Gerät mit seinen Werten.</sub></td>
+    <td width="33%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-02-device-entities.png" width="100%" alt="Werte und Ereignisse"><br><b>Werte und Ereignisse</b><br><sub>Sensoren, Klingeln und NFC-Code-Touch-Zutritt als Entitäten und Ereignisse.</sub></td>
+    <td width="33%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-03-diagnostics.png" width="100%" alt="Diagnose"><br><b>Diagnose</b><br><sub>Zähler zeigen, was ankommt, was unbekannt ist und was auf dich wartet.</sub></td>
+  </tr>
+</table>
+
+> Echte Screenshots aus einer Home-Assistant-Installation. Raum- und Personennamen sind durch Beispiele ersetzt.
+
 ## So funktioniert es
 1. Lege in Loxone Config **einen** Logger mit der Adresse `/dev/udp/<IP von Home Assistant>/<Port>` an.
 2. Weise den Logger jedem gewünschten Objekt zu und schreibe einen kurzen Text nach festem Schema.
