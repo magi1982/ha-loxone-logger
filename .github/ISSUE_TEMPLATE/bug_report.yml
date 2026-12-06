@@ -1,0 +1,39 @@
+name: Bug report
+description: Something does not work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! Please use **example data only** – no real names, addresses, locations or tokens.
+  - type: input
+    id: version
+    attributes:
+      label: Version of Loxone Logger
+      placeholder: "for example 1.2.3"
+    validations:
+      required: true
+  - type: input
+    id: ha
+    attributes:
+      label: Home Assistant version and install type
+      placeholder: "for example 2026.12.1, Home Assistant OS"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: Describe the problem and the steps to see it.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or diagnostics
+      description: "Download the diagnostics (Settings → Devices & services → Loxone Logger → ⋮ → Download diagnostics) and attach them."
+      render: text

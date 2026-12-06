@@ -72,11 +72,9 @@ jobs:
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
-      - uses: hacs/action@d556e736723344f83838d08488c983a15381059a # 22.5.0
+      - uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa # main 2026-12-06
         with:
           category: integration
-          # brands, topics and description are needed only for the default HACS store, not for a custom repository
-          ignore: brands topics description
 
   secrets:
     name: Secret scan

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas (Discussions)
+    url: https://github.com/magi1982/ha-loxone-logger/discussions
+    about: Ask questions and share how you use Loxone Logger.
+  - name: Security problem
+    url: https://github.com/magi1982/ha-loxone-logger/security/policy
+    about: Report security problems privately, not as an issue.

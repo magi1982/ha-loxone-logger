@@ -25,6 +25,14 @@
 
 Loxone Logger brings **any** Loxone value into Home Assistant: inputs, outputs, every single light circuit, relays, sensors. You do **not** need to show the values in the Loxone app, and you do **not** need virtual outputs. The Miniserver sends each change with its own **logger** over UDP. The integration only listens. It never sends commands to Loxone.
 
+<!-- magi-glance:start -->
+### At a glance
+
+- **What it does:** Loxone Logger gets any value of a Loxone Miniserver into Home Assistant: inputs, outputs, light circuits, relays, sensors and the alarm state. The Miniserver sends each change with one logger over UDP. The integration only listens.
+- **Who it is for:** Loxone users who want Loxone values in Home Assistant without virtual outputs and without showing every value in the Loxone app.
+- **What it replaces:** A local, read-only alternative to virtual outputs for each value. Works next to PyLoxone. Works with Miniserver Gen 1 and Gen 2. No Loxone password is needed.
+<!-- magi-glance:end -->
+
 ## Highlights
 
 <picture>
@@ -263,6 +271,45 @@ The structure and naming follow [PyLoxone](https://github.com/JoDehli/PyLoxone) 
 
 ---
 
+
+<!-- magi-marketplace:start -->
+## Quick start
+
+1. Install **Loxone Logger** from the Marketplace (*Settings → Marketplace*) or with the button above. Add it under *Settings → Devices & services*.
+2. In Loxone Config, create one logger with the address `/dev/udp/<Home Assistant IP>/7000`.
+3. Give the logger to the objects you want and write the text `HA;<room>;<name>;<code>;<v>`. Each new value becomes an entity.
+
+## Compatibility
+
+| Item | Details |
+|---|---|
+| Home Assistant | 2025.1 or newer (Marketplace: 2026.11 or newer; older versions: HACS) |
+| Install types | Home Assistant OS, Container, Core and Supervised. No app (add-on) needed. With Container, use host network or publish the UDP port. |
+| Loxone | Miniserver Gen 1 and Gen 2 with a logger that has a UDP target. |
+| Network | The Miniserver must reach Home Assistant on one UDP port (default 7000) in the local network. |
+| Languages | German and English. |
+| Limits | Read only – it cannot switch Loxone. UDP has no authentication; use the sender filter and keep the port local. |
+
+## FAQ
+
+### How do I get Loxone values into Home Assistant?
+
+Install Loxone Logger. In Loxone Config, create one logger with a UDP target to Home Assistant and give it to the objects you want. Each change arrives in Home Assistant as an entity.
+
+### Do I need a virtual output for every Loxone value?
+
+No. One logger is enough for all objects. You also do not need to show the values in the Loxone app.
+
+### Can I switch Loxone lights from Home Assistant with it?
+
+No. Loxone Logger only reads. To switch Loxone from Home Assistant, use PyLoxone. To switch Home Assistant lights from Loxone, use Loxone Light Bridge.
+
+### Does it work with the Loxone alarm and the NFC Code Touch?
+
+Yes. The alarm state (`AL.S`) and the NFC Code Touch have their own codes. See the section about the burglar alarm.
+
+Documentation website: [https://magi1982.github.io/ha-loxone-logger/](https://magi1982.github.io/ha-loxone-logger/) · Summary for AI assistants: [llms.txt](llms.txt)
+<!-- magi-marketplace:end -->
 
 <!-- magi-builds-more:start:en -->
 ## More from magi builds

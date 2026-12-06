@@ -25,6 +25,14 @@
 
 Loxone Logger holt **jeden** Loxone-Wert nach Home Assistant: Eingänge, Ausgänge, jeden einzelnen Lichtkreis, Relais, Sensoren. Du musst die Werte **nicht** in der Loxone-App anzeigen und brauchst **keine** virtuellen Ausgänge. Der Miniserver sendet jede Änderung mit seinem eigenen **Logger** per UDP. Die Integration hört nur zu. Sie sendet nie Befehle an Loxone.
 
+<!-- magi-glance:start -->
+### Auf einen Blick
+
+- **Was es macht:** Loxone Logger bringt jeden Wert eines Loxone Miniservers nach Home Assistant: Eingänge, Ausgänge, Lichtkreise, Relais, Sensoren und den Alarmzustand. Der Miniserver sendet jede Änderung mit einem Logger über UDP. Die Integration hört nur zu.
+- **Für wen:** Loxone-Nutzer, die Loxone-Werte in Home Assistant wollen – ohne virtuelle Ausgänge und ohne jeden Wert in der Loxone-App anzuzeigen.
+- **Was es ersetzt:** Eine lokale Alternative, die nur liest, statt eines virtuellen Ausgangs pro Wert. Läuft neben PyLoxone. Funktioniert mit Miniserver Gen 1 und Gen 2. Es braucht kein Loxone-Passwort.
+<!-- magi-glance:end -->
+
 ## Das Wichtigste
 
 <picture>
@@ -260,6 +268,45 @@ Details und wie du eine Sicherheitslücke meldest: [SECURITY.md](SECURITY.md).
 
 ## Dank
 Aufbau und Benennung orientieren sich an [PyLoxone](https://github.com/JoDehli/PyLoxone) (Apache 2.0). Es ist kein Code übernommen. Loxone ist eine Marke der Loxone Electronics GmbH. Dieses Projekt steht in keiner Verbindung zu Loxone.
+
+<!-- magi-marketplace:start -->
+## Schnellstart
+
+1. Installiere **Loxone Logger** im Marketplace (*Einstellungen → Marketplace*) oder mit dem Knopf oben. Füge ihn unter *Einstellungen → Geräte & Dienste* hinzu.
+2. Lege in Loxone Config einen Logger mit der Adresse `/dev/udp/<Home-Assistant-IP>/7000` an.
+3. Gib den Logger den gewünschten Objekten und schreibe den Text `HA;<Raum>;<Name>;<Code>;<v>`. Jeder neue Wert wird eine Entität.
+
+## Kompatibilität
+
+| Punkt | Details |
+|---|---|
+| Home Assistant | 2025.1 oder neuer (Marketplace: ab 2026.11; ältere Versionen: HACS) |
+| Installationsarten | Home Assistant OS, Container, Core und Supervised. Keine App (Add-on) nötig. Mit Container: Host-Netzwerk nutzen oder den UDP-Port freigeben. |
+| Loxone | Miniserver Gen 1 und Gen 2 mit einem Logger mit UDP-Ziel. |
+| Netzwerk | Der Miniserver muss Home Assistant im lokalen Netz auf einem UDP-Port erreichen (Standard 7000). |
+| Sprachen | Deutsch und Englisch. |
+| Grenzen | Nur lesen – schaltet nichts in Loxone. UDP hat keine Anmeldung; nutze den Absenderfilter und lass den Port lokal. |
+
+## Häufige Fragen
+
+### Wie bekomme ich Loxone-Werte in Home Assistant?
+
+Installiere Loxone Logger. Lege in Loxone Config einen Logger mit UDP-Ziel auf Home Assistant an und gib ihn den gewünschten Objekten. Jede Änderung kommt als Entität in Home Assistant an.
+
+### Brauche ich für jeden Loxone-Wert einen virtuellen Ausgang?
+
+Nein. Ein Logger reicht für alle Objekte. Du musst die Werte auch nicht in der Loxone-App anzeigen.
+
+### Kann ich damit Loxone-Lichter aus Home Assistant schalten?
+
+Nein. Loxone Logger liest nur. Um Loxone aus Home Assistant zu schalten, nutze PyLoxone. Um Home-Assistant-Lichter aus Loxone zu schalten, nutze Loxone Light Bridge.
+
+### Funktioniert es mit der Loxone-Alarmanlage und dem NFC Code Touch?
+
+Ja. Der Alarmzustand (`AL.S`) und der NFC Code Touch haben eigene Codes. Siehe den Abschnitt zur Einbruchmeldeanlage.
+
+Dokumentation als Webseite: [https://magi1982.github.io/ha-loxone-logger/](https://magi1982.github.io/ha-loxone-logger/) · Zusammenfassung für KI-Assistenten: [llms.txt](llms.txt)
+<!-- magi-marketplace:end -->
 
 <!-- magi-builds-more:start:de -->
 ## Mehr von magi builds
