@@ -4,8 +4,6 @@
 
 <h1 align="center">Jeder Loxone-Wert in Home Assistant – mit einem Logger.</h1>
 
-<p align="center">Eingänge, Ausgänge, jeder Lichtkreis: Der Miniserver sendet jede Änderung per UDP. Keine virtuellen Ausgänge. Nur lesen.</p>
-
 <p align="center">
   <a href="https://github.com/magi1982/ha-loxone-logger/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmagi1982%2Fha-loxone-logger%2Fmain%2Fcustom_components%2Floxone_logger%2Fmanifest.json&amp;query=%24.version&amp;label=version&amp;color=1E63E9&amp;style=for-the-badge" alt="Version"></a>
   <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-2025.1%2B-18A0D8?style=for-the-badge" alt="Home Assistant"></a>
