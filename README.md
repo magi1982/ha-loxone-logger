@@ -2,17 +2,26 @@
   <img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/banner.png" width="100%" alt="Loxone Logger – any Loxone value in Home Assistant, via UDP">
 </p>
 
-# Loxone Logger for Home Assistant
+<h1 align="center">Every Loxone value in Home Assistant – with one logger.</h1>
+
+<p align="center">Inputs, outputs, every light circuit: the Miniserver sends each change over UDP. No virtual outputs. Read only.</p>
 
 <p align="center">
-  <a href="https://github.com/magi1982/ha-loxone-logger/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmagi1982%2Fha-loxone-logger%2Fmain%2Fcustom_components%2Floxone_logger%2Fmanifest.json&amp;query=%24.version&amp;label=version&amp;color=1E63E9" alt="Version"></a>
-  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-2025.1%2B-18A0D8" alt="Home Assistant"></a>
-  <a href="https://github.com/magi1982/ha-loxone-logger/actions/workflows/ci.yaml"><img src="https://github.com/magi1982/ha-loxone-logger/actions/workflows/ci.yaml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/magi1982/ha-loxone-logger/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E" alt="License: MIT"></a>
-  <a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00" alt="Buy me a coffee"></a>
+  <a href="https://github.com/magi1982/ha-loxone-logger/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmagi1982%2Fha-loxone-logger%2Fmain%2Fcustom_components%2Floxone_logger%2Fmanifest.json&amp;query=%24.version&amp;label=version&amp;color=1E63E9&amp;style=for-the-badge" alt="Version"></a>
+  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-2025.1%2B-18A0D8?style=for-the-badge" alt="Home Assistant"></a>
+  <a href="https://github.com/magi1982/ha-loxone-logger/actions/workflows/ci.yaml"><img src="https://img.shields.io/github/actions/workflow/status/magi1982/ha-loxone-logger/ci.yaml?branch=main&amp;label=CI&amp;style=for-the-badge" alt="CI"></a>
+  <a href="https://github.com/magi1982/ha-loxone-logger/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E?style=for-the-badge" alt="License: MIT"></a>
 </p>
 
-<p align="center">🇬🇧 <b>English</b> · 🇩🇪 <a href="README.de.md">Deutsch</a></p>
+<p align="center">
+  <a href="README.md"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/readme/pill-en-on.png" height="32" alt="English"></a>
+  <a href="README.de.md"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/readme/pill-de-off.png" height="32" alt="Deutsch"></a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/readme/stats-en-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/readme/stats-en-light.png" width="100%" alt="Key figures">
+</picture>
 
 > Status: Home Assistant 2025.1 or newer · Quality scale: **Platinum** (self-assessed, see [quality_scale.yaml](custom_components/loxone_logger/quality_scale.yaml))
 
@@ -20,13 +29,15 @@ Loxone Logger brings **any** Loxone value into Home Assistant: inputs, outputs, 
 
 ## Highlights
 
-<table>
-  <tr>
-    <td width="33%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-01-hub-devices.png" width="100%" alt="One device per room"><br><b>One device per room</b><br><sub>Every Loxone room becomes a device with its values.</sub></td>
-    <td width="33%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-02-device-entities.png" width="100%" alt="Values and events"><br><b>Values and events</b><br><sub>Sensors, door bells and NFC Code Touch access as entities and events.</sub></td>
-    <td width="33%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-03-diagnostics.png" width="100%" alt="Diagnostics"><br><b>Diagnostics</b><br><sub>Counters show what arrives, what is unknown and what waits for you.</sub></td>
-  </tr>
-</table>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/readme/tiles-en-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/readme/tiles-en-light.png" width="100%" alt="Highlights">
+</picture>
+
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=magi1982&repository=ha-loxone-logger&category=integration"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/readme/btn-install-en.png" height="48" alt="Add to Home Assistant"></a>
+  <a href="https://buymeacoffee.com/magibuilds"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/readme/btn-coffee-en.png" height="48" alt="Buy me a coffee"></a>
+</p>
 
 > Real screenshots from a Home Assistant installation. Room and person names are replaced with examples.
 
@@ -39,23 +50,17 @@ The Miniserver sends only changes and keeps no connection open. The load is very
 
 ## Installation
 
-<table>
-  <tr>
-    <td width="58%" valign="top">
-      <ul>
-        <li><b>Home Assistant 2026.11 and newer:</b> <i>Settings → Marketplace</i> → search “Loxone Logger” → install. Not in the catalogue yet? <i>Marketplace → Add from link</i> → <code>https://github.com/magi1982/ha-loxone-logger</code></li>
-        <li><b>Home Assistant 2025.1 – 2026.10:</b> HACS → ⋮ → <i>Custom repositories</i> → <code>https://github.com/magi1982/ha-loxone-logger</code>, type <i>Integration</i> → install → restart Home Assistant.</li>
-      </ul>
-      <p><b>Then:</b> <i>Settings → Devices &amp; services → Add integration → Loxone Logger</i>.</p>
-      <p>Enter the UDP port (default <code>7000</code>), the prefix (default <code>HA</code>) and – recommended – the IP address of your Miniserver. Keep <b>Receiver address</b> on <i>Automatic</i>.</p>
-    </td>
-    <td width="42%" valign="top">
-      <b>☕ Buy me a coffee</b>
-      <p>Enjoy Loxone Logger? A coffee keeps magi builds going – thank you!</p>
-      <p><a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?style=for-the-badge" alt="Buy me a coffee"></a></p>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=magi1982&repository=ha-loxone-logger&category=integration"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/readme/btn-install-en.png" height="48" alt="Add to Home Assistant"></a>
+  <a href="https://buymeacoffee.com/magibuilds"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/readme/btn-coffee-en.png" height="48" alt="Buy me a coffee"></a>
+</p>
+
+  <ul>
+    <li><b>Home Assistant 2026.11 and newer:</b> <i>Settings → Marketplace</i> → search “Loxone Logger” → install. Not in the catalogue yet? <i>Marketplace → Add from link</i> → <code>https://github.com/magi1982/ha-loxone-logger</code></li>
+    <li><b>Home Assistant 2025.1 – 2026.10:</b> HACS → ⋮ → <i>Custom repositories</i> → <code>https://github.com/magi1982/ha-loxone-logger</code>, type <i>Integration</i> → install → restart Home Assistant.</li>
+  </ul>
+  <p><b>Then:</b> <i>Settings → Devices &amp; services → Add integration → Loxone Logger</i>.</p>
+  <p>Enter the UDP port (default <code>7000</code>), the prefix (default <code>HA</code>) and – recommended – the IP address of your Miniserver. Keep <b>Receiver address</b> on <i>Automatic</i>.</p>
 
 ## Set up the logger in Loxone Config
 1. Periphery tree → **Messages** → add a **Logger**.
@@ -264,10 +269,10 @@ The structure and naming follow [PyLoxone](https://github.com/JoDehli/PyLoxone) 
 <!-- magi-builds-more:start:en -->
 ## More from magi builds
 
-| Project | What it does |
-|---|---|
-| [Family Planer](https://github.com/magi1982/ha-family-planer) | Chores with fair coins, rewards, calendars, school timetable and pets – the family dashboard for Home Assistant. |
-| [Family Lists](https://github.com/magi1982/ha-family-lists) | Every to-do and shopping list, sorted like the aisles of your shop – with an optional secure web page. |
-| [Bifrost](https://github.com/magi1982/ha-bifrost) | Local, explainable presence detection: is the house empty? With confidence and reasons. |
-| [Worldmap](https://github.com/magi1982/ha-worldmap) | All your trips on one map – from GPS, photos and Google Timeline, with a travel film and postcards. |
+<p>
+  <a href="https://github.com/magi1982/ha-family-planer"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/readme/more-fp-en-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/readme/more-fp-en-light.png" width="49%" alt="Family Planer"></picture></a>
+  <a href="https://github.com/magi1982/ha-family-lists"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/readme/more-fl-en-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/readme/more-fl-en-light.png" width="49%" alt="Family Lists"></picture></a>
+  <a href="https://github.com/magi1982/ha-bifrost"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/readme/more-bf-en-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/readme/more-bf-en-light.png" width="49%" alt="Bifrost"></picture></a>
+  <a href="https://github.com/magi1982/ha-worldmap"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/readme/more-wm-en-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/readme/more-wm-en-light.png" width="49%" alt="Worldmap"></picture></a>
+</p>
 <!-- magi-builds-more:end:en -->
