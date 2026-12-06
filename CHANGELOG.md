@@ -2,7 +2,7 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
-## 0.3.0 – 2026-12-06
+## [0.3.0] – 2026-12-06
 ### Added
 - **Reconfigure:** change the port, the prefix, the sender and the receiver address under ⋮ → *Reconfigure*. Values and entities stay.
 - Icons for the diagnostic sensors and the "armed" sensor come from icon translations.
