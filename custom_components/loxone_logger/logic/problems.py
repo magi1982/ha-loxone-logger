@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from typing import Any
 
 MAX_PROBLEMS = 50  # objects; the oldest problem goes first
 MAX_AGE = 24 * 3600.0  # seconds without the problem → the problem is gone
@@ -203,7 +204,7 @@ class ProblemLog:
     def __len__(self) -> int:
         return len(self.problems)
 
-    def as_list(self, language: str = "en") -> list[dict]:
+    def as_list(self, language: str = "en") -> list[dict[str, Any]]:
         """Newest first, with reason text and solution in the language of Home Assistant (de or en)."""
         lang = "de" if language.casefold().startswith("de") else "en"
         out = []

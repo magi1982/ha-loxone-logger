@@ -16,6 +16,22 @@
           "allowed_source": "Empfohlen: die IP-Adresse deines Miniservers. Leer lassen, um jeden Absender anzunehmen.",
           "listen_address": "Die Adresse von Home Assistant, an die Loxone sendet. Automatisch (empfohlen) nimmt die Hauptadresse und findet sie nach einer Änderung wieder. Alle Netzwerkkarten nimmt Zeilen in jedem Netz von Home Assistant an – nimm das nur, wenn Loxone an eine andere Adresse sendet."
         }
+      },
+      "reconfigure": {
+        "title": "Empfänger ändern",
+        "description": "Ändere Port, Präfix, Absender oder Empfangsadresse. Home Assistant startet den Empfänger neu. Deine Werte und Entitäten bleiben.",
+        "data": {
+          "port": "UDP-Port",
+          "prefix": "Kennung",
+          "allowed_source": "Nur diesen Absender annehmen (IP-Adresse)",
+          "listen_address": "Empfangsadresse"
+        },
+        "data_description": {
+          "port": "Der Port, an den der Loxone-Logger sendet. Nimm einen freien Port über 1024.",
+          "prefix": "Das erste Feld in jedem Logger-Text, zum Beispiel HA in HA;Buero;BWM;Mo;1. Nur Buchstaben und Ziffern.",
+          "allowed_source": "Empfohlen: die IP-Adresse deines Miniservers. Leer lassen, um jeden Absender anzunehmen.",
+          "listen_address": "Die Adresse von Home Assistant, an die Loxone sendet. Automatisch (empfohlen) nimmt die Hauptadresse und findet sie nach einer Änderung wieder. Alle Netzwerkkarten nimmt Zeilen in jedem Netz von Home Assistant an – nimm das nur, wenn Loxone an eine andere Adresse sendet."
+        }
       }
     },
     "error": {
@@ -27,7 +43,8 @@
       "no_address": "Home Assistant hat keine IPv4-Adresse. Prüfe Einstellungen → System → Netzwerk oder wähle eine andere Adresse."
     },
     "abort": {
-      "already_configured": "Dieser UDP-Port ist schon eingerichtet."
+      "already_configured": "Dieser UDP-Port ist schon eingerichtet.",
+      "reconfigure_successful": "Der Empfänger ist geändert."
     }
   },
   "options": {
@@ -220,6 +237,14 @@
           "nothing_left": "Der Empfänger ist schon eingeschränkt."
         }
       }
+    }
+  },
+  "exceptions": {
+    "no_address": {
+      "message": "Home Assistant hat noch keine IPv4-Adresse zum Empfangen. Es versucht es nochmals."
+    },
+    "port_busy": {
+      "message": "UDP-Port {port} auf {host} ist nicht frei ({error}). Home Assistant versucht es nochmals."
     }
   }
 }

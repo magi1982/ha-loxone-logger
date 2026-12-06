@@ -9,6 +9,8 @@ dependencies = []  # the logic uses the Python standard library only
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["custom_components/loxone_logger", "tools"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
 line-length = 140
@@ -27,3 +29,18 @@ known-first-party = ["logic"]
 
 [tool.bandit]
 exclude_dirs = ["tests"]
+
+[tool.mypy]
+# Platinum rule "strict-typing": the whole integration passes mypy --strict.
+python_version = "3.13"
+strict = true
+files = ["custom_components/loxone_logger"]
+explicit_package_bases = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["voluptuous", "voluptuous.*"]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["custom_components/loxone_logger"]

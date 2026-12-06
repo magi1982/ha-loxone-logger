@@ -1,0 +1,41 @@
+{
+  "entity": {
+    "sensor": {
+      "received": {
+        "default": "mdi:download-network"
+      },
+      "rejected": {
+        "default": "mdi:close-network"
+      },
+      "ignored_sender": {
+        "default": "mdi:account-cancel"
+      },
+      "last_value": {
+        "default": "mdi:text-box-outline"
+      },
+      "values": {
+        "default": "mdi:format-list-numbered"
+      },
+      "pending": {
+        "default": "mdi:timer-sand"
+      },
+      "orphans": {
+        "default": "mdi:link-variant-off"
+      },
+      "unknown_codes": {
+        "default": "mdi:help-circle-outline"
+      },
+      "problems": {
+        "default": "mdi:alert-circle-outline"
+      }
+    },
+    "binary_sensor": {
+      "armed": {
+        "default": "mdi:shield-off-outline",
+        "state": {
+          "on": "mdi:shield-lock"
+        }
+      }
+    }
+  }
+}

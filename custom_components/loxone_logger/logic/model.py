@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
+from typing import Any
 
 from . import codes, lights
 from .lineparser import Record
@@ -48,11 +49,11 @@ class Entry:
     unit: str | None = None
     seen: int = 1  # how often the value arrived (counts up to RENAME_MIN_VALUES only)
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, data: dict) -> Entry | None:
+    def from_dict(cls, data: dict[str, Any]) -> Entry | None:
         """Read a stored entry; return None when the data is broken."""
         try:
             entry = cls(
@@ -224,14 +225,14 @@ class Model:
 
     # ---------- storage
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "entries": [e.to_dict() for e in self.entries.values()],
             "pending": [e.to_dict() for e in self.pending.values()],
         }
 
     @classmethod
-    def from_dict(cls, data: dict | None, limit: int = DEFAULT_LIMIT) -> Model:
+    def from_dict(cls, data: dict[str, Any] | None, limit: int = DEFAULT_LIMIT) -> Model:
         model = cls(limit=limit)
         if not isinstance(data, dict):
             return model

@@ -15,6 +15,9 @@ from .hub import Hub
 from .logic import codes
 from .logic.model import Entry
 
+# Push only: entities never poll or call a device, so no limit is needed.
+PARALLEL_UPDATES = 0
+
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     hub: Hub = entry.runtime_data

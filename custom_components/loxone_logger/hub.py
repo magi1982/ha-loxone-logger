@@ -167,11 +167,15 @@ class Hub:
         # Listen only on the address that Loxone sends to (option; default: the main address of Home Assistant).
         host = await async_resolve(self.hass, str(self.opts[OPT_LISTEN]))
         if host is None:
-            raise ConfigEntryNotReady("Home Assistant has no IPv4 address to listen on (yet)")
+            raise ConfigEntryNotReady(translation_domain=DOMAIN, translation_key="no_address")
         try:
             self._transport, _ = await loop.create_datagram_endpoint(lambda: _Protocol(self), local_addr=(host, self.port))
         except OSError as err:
-            raise ConfigEntryNotReady(f"UDP port {self.port} on {host} is not free: {err}") from err
+            raise ConfigEntryNotReady(
+                translation_domain=DOMAIN,
+                translation_key="port_busy",
+                translation_placeholders={"port": str(self.port), "host": host, "error": str(err)},
+            ) from err
         self.listen_host = host
         LOG.debug("Listening on %s, UDP port %s", host, self.port)
 

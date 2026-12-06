@@ -4,7 +4,7 @@
 
 **English** · [Deutsch](#deutsch)
 
-> Status: **0.1.0 – test version, not released.**
+> Status: **0.3.0** · Home Assistant 2025.1 or newer · Quality scale: **Platinum** (self-assessed, see [quality_scale.yaml](custom_components/loxone_logger/quality_scale.yaml))
 
 Loxone Logger brings **any** Loxone value into Home Assistant: inputs, outputs, every single light circuit, relays, sensors. You do **not** need to show the values in the Loxone app, and you do **not** need virtual outputs. The Miniserver sends each change with its own **logger** over UDP. The integration only listens. It never sends commands to Loxone.
 
@@ -169,10 +169,46 @@ Set the logger address to the IP of this PC. `tools/send_lines.py` sends example
 python3 tools/send_lines.py <ha-ip> 7000 demo
 ```
 
+## Change the setup
+Settings → Devices & services → Loxone Logger → ⋮ → **Reconfigure**. Change the port, the prefix, the sender or the receiver address. Your values and entities stay. If you change the port, change the logger address in Loxone Config too.
+
+## Data updates
+The Miniserver sends a line on every change of an object. Home Assistant updates the entity at once (push). Nothing is polled. The diagnostic sensors update every 10 seconds.
+
+## Supported devices
+Every Loxone Miniserver (Gen 1 and Gen 2) with a logger that has a UDP target. Every object that can use a logger works: digital and analog inputs and outputs, light circuits, relays, alarm status (`AL.S`) and the NFC Code Touch.
+
+## Use cases and examples
+- See values in Home Assistant that are not in the Loxone app, for example a single light circuit or a relay.
+- Record the history of Loxone values in Home Assistant (statistics, energy, CO₂).
+- Start an automation when the NFC Code Touch grants access:
+  ```yaml
+  triggers:
+    - trigger: event
+      event_type: loxone_logger_impulse
+      event_data:
+        type: access_granted
+  actions:
+    - action: notify.notify
+      data:
+        message: "Door opened by {{ trigger.event.data.user }}"
+  ```
+
+## Troubleshooting
+- **No values arrive:** check the logger address in Loxone Config (`/dev/udp/<HA IP>/<port>`). Look at the sensor *Received values*. Start `tools/listen.py` on a PC to see what the Miniserver sends.
+- **Lines are rejected:** open the sensor *Problems*. Each row names the object, the reason and the solution.
+- **"Port is not free":** another program uses the port. Select another port with **Reconfigure** and change the logger address in Loxone Config.
+- **Wrong sender:** the sensor *Ignored datagrams* (switched off by default, switch it on under the device) shows the last sender. Correct the sender filter with **Reconfigure**.
+
+## Remove the integration
+1. Settings → Devices & services → Loxone Logger → ⋮ → **Delete**. Home Assistant removes the entities and the stored values.
+2. HACS → Loxone Logger → ⋮ → **Remove**, then restart Home Assistant.
+3. In Loxone Config, remove the logger from the objects or delete the logger.
+
 ## Limits
 - UDP has no authentication. Use the sender filter, keep the receiver address on *Automatic* and do not open the port to the internet. See [SECURITY.md](SECURITY.md).
 - The logger sends and forgets. If Home Assistant restarts during a change, it misses that change. The last known value is restored.
-- Version 0.1 only reads. Lights are not switchable yet.
+- The integration only reads. It cannot switch lights or outputs. Use PyLoxone for that.
 
 ## Credits
 The structure and naming follow [PyLoxone](https://github.com/JoDehli/PyLoxone) (Apache 2.0). No code is copied. Loxone is a trademark of Loxone Electronics GmbH. This project is not connected to Loxone.
@@ -183,7 +219,7 @@ The structure and naming follow [PyLoxone](https://github.com/JoDehli/PyLoxone) 
 
 # Loxone Logger für Home Assistant (Deutsch)
 
-> Stand: **0.1.0 – Testversion, nicht veröffentlicht.**
+> Stand: **0.3.0** · Home Assistant 2025.1 oder neuer · Qualitätsstufe: **Platinum** (Selbsteinschätzung, siehe [quality_scale.yaml](custom_components/loxone_logger/quality_scale.yaml))
 
 Loxone Logger holt **jeden** Loxone-Wert nach Home Assistant: Eingänge, Ausgänge, jeden einzelnen Lichtkreis, Relais, Sensoren. Du musst die Werte **nicht** in der Loxone-App anzeigen und brauchst **keine** virtuellen Ausgänge. Der Miniserver sendet jede Änderung mit seinem eigenen **Logger** per UDP. Die Integration hört nur zu. Sie sendet nie Befehle an Loxone.
 
@@ -348,10 +384,46 @@ Setze die Logger-Adresse auf die IP dieses PCs. `tools/send_lines.py` sendet Bei
 python3 tools/send_lines.py <ha-ip> 7000 demo
 ```
 
+## Einrichtung ändern
+Einstellungen → Geräte & Dienste → Loxone Logger → ⋮ → **Neu konfigurieren**. Ändere Port, Präfix, Absender oder Empfangsadresse. Deine Werte und Entitäten bleiben. Wenn du den Port änderst, ändere auch die Logger-Adresse in Loxone Config.
+
+## Aktualisierung der Daten
+Der Miniserver sendet bei jeder Änderung eines Objekts eine Zeile. Home Assistant aktualisiert die Entität sofort (Push). Nichts wird abgefragt. Die Diagnose-Sensoren aktualisieren alle 10 Sekunden.
+
+## Unterstützte Geräte
+Jeder Loxone Miniserver (Gen 1 und Gen 2) mit einem Logger mit UDP-Ziel. Jedes Objekt, das einen Logger nutzen kann, funktioniert: digitale und analoge Ein- und Ausgänge, Lichtkreise, Relais, Status der Alarmanlage (`AL.S`) und der NFC Code Touch.
+
+## Anwendungsfälle und Beispiele
+- Werte in Home Assistant sehen, die nicht in der Loxone-App sind, zum Beispiel einen einzelnen Lichtkreis oder ein Relais.
+- Den Verlauf von Loxone-Werten in Home Assistant speichern (Statistik, Energie, CO₂).
+- Eine Automation starten, wenn der NFC Code Touch Zutritt gibt:
+  ```yaml
+  triggers:
+    - trigger: event
+      event_type: loxone_logger_impulse
+      event_data:
+        type: access_granted
+  actions:
+    - action: notify.notify
+      data:
+        message: "Tür geöffnet von {{ trigger.event.data.user }}"
+  ```
+
+## Fehlerbehebung
+- **Es kommen keine Werte an:** Prüfe die Logger-Adresse in Loxone Config (`/dev/udp/<HA-IP>/<Port>`). Schau den Sensor *Empfangene Werte* an. Starte `tools/listen.py` auf einem PC und sieh, was der Miniserver sendet.
+- **Zeilen werden abgewiesen:** Öffne den Sensor *Probleme*. Jede Zeile nennt Objekt, Grund und Lösung.
+- **„Port ist nicht frei“:** Ein anderes Programm nutzt den Port. Wähle mit **Neu konfigurieren** einen anderen Port und ändere die Logger-Adresse in Loxone Config.
+- **Falscher Absender:** Der Sensor *Ignorierte Datagramme* (standardmässig aus, schalte ihn beim Gerät ein) zeigt den letzten Absender. Korrigiere den Absender-Filter mit **Neu konfigurieren**.
+
+## Integration entfernen
+1. Einstellungen → Geräte & Dienste → Loxone Logger → ⋮ → **Löschen**. Home Assistant entfernt die Entitäten und die gespeicherten Werte.
+2. HACS → Loxone Logger → ⋮ → **Entfernen**, danach Home Assistant neu starten.
+3. Entferne in Loxone Config den Logger bei den Objekten oder lösche den Logger.
+
 ## Grenzen
 - UDP hat keine Anmeldung. Nutze den Absender-Filter, lass die Empfangsadresse auf *Automatisch* und öffne den Port nicht ins Internet. Siehe [SECURITY.md](SECURITY.md).
 - Der Logger sendet und vergisst. Startet Home Assistant während einer Änderung neu, fehlt diese Änderung. Der letzte bekannte Wert wird wiederhergestellt.
-- Version 0.1 liest nur. Lichter sind noch nicht schaltbar.
+- Die Integration liest nur. Sie kann keine Lichter oder Ausgänge schalten. Dafür gibt es PyLoxone.
 
 ## Dank
 Aufbau und Benennung orientieren sich an [PyLoxone](https://github.com/JoDehli/PyLoxone) (Apache 2.0). Es ist kein Code übernommen. Loxone ist eine Marke der Loxone Electronics GmbH. Dieses Projekt steht in keiner Verbindung zu Loxone.

@@ -21,6 +21,9 @@ from .hub import Hub
 from .logic import codes, lights
 from .logic.model import Entry
 
+# Push only: entities never poll or call a device, so no limit is needed.
+PARALLEL_UPDATES = 0
+
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     hub: Hub = entry.runtime_data
@@ -113,6 +116,7 @@ class DiagDesc:
     value: Callable[[Hub], Any]
     attrs: Callable[[Hub], dict[str, Any]] | None = None
     state_class: SensorStateClass | None = None
+    enabled: bool = True  # less used diagnostics start switched off (switch them on under the device)
 
 
 def _names(entries: list[Entry]) -> dict[str, Any]:
@@ -132,12 +136,18 @@ DIAGNOSTICS: tuple[DiagDesc, ...] = (
         lambda h: h.stats.ignored_sender,
         lambda h: {"last_sender": h.stats.last_ignored_sender},
         SensorStateClass.TOTAL_INCREASING,
+        enabled=False,
     ),
-    DiagDesc("last_value", lambda h: (h.stats.last_value or "")[:255] or None),
+    DiagDesc("last_value", lambda h: (h.stats.last_value or "")[:255] or None, enabled=False),
     DiagDesc("values", lambda h: len(h.model.entries)),
     DiagDesc("pending", lambda h: len(h.model.pending), lambda h: _names(list(h.model.pending.values()))),
     DiagDesc("orphans", lambda h: len(h.orphans), lambda h: _names(h.orphans)),
-    DiagDesc("unknown_codes", lambda h: len(h.stats.unknown_codes), lambda h: {"codes": dict(h.stats.unknown_codes.most_common(20))}),
+    DiagDesc(
+        "unknown_codes",
+        lambda h: len(h.stats.unknown_codes),
+        lambda h: {"codes": dict(h.stats.unknown_codes.most_common(20))},
+        enabled=False,
+    ),
     DiagDesc("problems", lambda h: len(h.problems), lambda h: {"objects": _problem_rows(h)}),
 )
 
@@ -161,6 +171,7 @@ class DiagnosticSensor(SensorEntity):
         self._attr_translation_key = desc.key
         self._attr_unique_id = f"{hub.entry_id}-diag-{desc.key}"
         self._attr_state_class = desc.state_class
+        self._attr_entity_registry_enabled_default = desc.enabled
         self._attr_device_info = DeviceInfo(identifiers={hub.hub_identifier})
 
     async def async_added_to_hass(self) -> None:

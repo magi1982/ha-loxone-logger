@@ -16,6 +16,22 @@
           "allowed_source": "Recommended: the IP address of your Miniserver. Leave empty to accept every sender.",
           "listen_address": "The address of Home Assistant that Loxone sends to. Automatic (recommended) takes the main address and finds it again after a change. All interfaces accepts lines on every network of Home Assistant – use it only if Loxone sends to another address."
         }
+      },
+      "reconfigure": {
+        "title": "Change the receiver",
+        "description": "Change the port, the prefix, the sender or the receiver address. Home Assistant restarts the receiver. Your values and entities stay.",
+        "data": {
+          "port": "UDP port",
+          "prefix": "Prefix",
+          "allowed_source": "Accept only this sender (IP address)",
+          "listen_address": "Receiver address"
+        },
+        "data_description": {
+          "port": "The port that the Loxone logger sends to. Use a free port above 1024.",
+          "prefix": "The first field of every logger text, for example HA in HA;Office;Motion;Mo;1. Letters and digits only.",
+          "allowed_source": "Recommended: the IP address of your Miniserver. Leave empty to accept every sender.",
+          "listen_address": "The address of Home Assistant that Loxone sends to. Automatic (recommended) takes the main address and finds it again after a change. All interfaces accepts lines on every network of Home Assistant – use it only if Loxone sends to another address."
+        }
       }
     },
     "error": {
@@ -27,7 +43,8 @@
       "no_address": "Home Assistant has no IPv4 address. Check Settings → System → Network, or select another address."
     },
     "abort": {
-      "already_configured": "This UDP port is already set up."
+      "already_configured": "This UDP port is already set up.",
+      "reconfigure_successful": "The receiver is changed."
     }
   },
   "options": {
@@ -220,6 +237,14 @@
           "nothing_left": "The receiver is already limited."
         }
       }
+    }
+  },
+  "exceptions": {
+    "no_address": {
+      "message": "Home Assistant has no IPv4 address to listen on yet. It tries again."
+    },
+    "port_busy": {
+      "message": "UDP port {port} on {host} is not free ({error}). Home Assistant tries again."
     }
   }
 }

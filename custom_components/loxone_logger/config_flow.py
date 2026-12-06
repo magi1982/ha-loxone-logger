@@ -67,47 +67,96 @@ def _check_source(value: str) -> str | None:
 class LoxoneLoggerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
-    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
+    async def _async_check(self, user_input: dict[str, Any], choices: list[str]) -> tuple[dict[str, str], dict[str, Any]]:
+        """Validate port, prefix, sender and receiver address. Returns (errors, clean values)."""
         errors: dict[str, str] = {}
-        choices, listen_field = await async_listen_field(self.hass)
-        if user_input is not None:
-            port = int(user_input[CONF_PORT])
-            prefix = str(user_input[CONF_PREFIX]).strip()
-            source = _check_source(user_input.get(OPT_SOURCE, ""))
-            listen = net.check_listen(user_input.get(OPT_LISTEN, net.LISTEN_AUTO), choices)
-            await self.async_set_unique_id(f"udp_{port}")
-            self._abort_if_unique_id_configured()
-            if not PREFIX_RE.match(prefix):
-                errors[CONF_PREFIX] = "bad_prefix"
-            if source is None:
-                errors[OPT_SOURCE] = "bad_source"
-            host = await async_resolve(self.hass, listen) if listen else None
-            if listen is None:
-                errors[OPT_LISTEN] = "bad_listen"
-            elif host is None:
-                errors[OPT_LISTEN] = "no_address"
-            elif port in RESERVED_PORTS:
-                errors[CONF_PORT] = "reserved_port"
-            elif not await self.hass.async_add_executor_job(_port_free, host, port):
-                errors[CONF_PORT] = "port_in_use"
-            if not errors:
-                return self.async_create_entry(
-                    title=f"Loxone Logger (UDP {port})",
-                    data={CONF_PORT: port, CONF_PREFIX: prefix},
-                    options={**DEFAULTS, OPT_SOURCE: source, OPT_LISTEN: listen},
-                )
-        defaults = user_input or {}
-        schema = vol.Schema(
+        port = int(user_input[CONF_PORT])
+        prefix = str(user_input[CONF_PREFIX]).strip()
+        source = _check_source(user_input.get(OPT_SOURCE, ""))
+        listen = net.check_listen(user_input.get(OPT_LISTEN, net.LISTEN_AUTO), choices)
+        if not PREFIX_RE.match(prefix):
+            errors[CONF_PREFIX] = "bad_prefix"
+        if source is None:
+            errors[OPT_SOURCE] = "bad_source"
+        host = await async_resolve(self.hass, listen) if listen else None
+        if listen is None:
+            errors[OPT_LISTEN] = "bad_listen"
+        elif host is None:
+            errors[OPT_LISTEN] = "no_address"
+        elif port in RESERVED_PORTS:
+            errors[CONF_PORT] = "reserved_port"
+        elif not await self.hass.async_add_executor_job(_port_free, host, port):
+            errors[CONF_PORT] = "port_in_use"
+        return errors, {CONF_PORT: port, CONF_PREFIX: prefix, OPT_SOURCE: source, OPT_LISTEN: listen}
+
+    @staticmethod
+    def _schema(defaults: dict[str, Any], listen_field: selector.SelectSelector) -> vol.Schema:
+        return vol.Schema(
             {
                 vol.Required(CONF_PORT, default=defaults.get(CONF_PORT, DEFAULT_PORT)): vol.All(
                     vol.Coerce(int), vol.Range(min=1024, max=65535)
                 ),
                 vol.Required(CONF_PREFIX, default=defaults.get(CONF_PREFIX, DEFAULT_PREFIX)): str,
-                vol.Optional(OPT_SOURCE, default=defaults.get(OPT_SOURCE, "")): str,
+                vol.Optional(OPT_SOURCE, default=defaults.get(OPT_SOURCE) or ""): str,
                 vol.Required(OPT_LISTEN, default=defaults.get(OPT_LISTEN, net.LISTEN_AUTO)): listen_field,
             }
         )
-        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
+        errors: dict[str, str] = {}
+        choices, listen_field = await async_listen_field(self.hass)
+        if user_input is not None:
+            await self.async_set_unique_id(f"udp_{int(user_input[CONF_PORT])}")
+            self._abort_if_unique_id_configured()
+            errors, clean = await self._async_check(user_input, choices)
+            if not errors:
+                return self.async_create_entry(
+                    title=f"Loxone Logger (UDP {clean[CONF_PORT]})",
+                    data={CONF_PORT: clean[CONF_PORT], CONF_PREFIX: clean[CONF_PREFIX]},
+                    options={**DEFAULTS, OPT_SOURCE: clean[OPT_SOURCE], OPT_LISTEN: clean[OPT_LISTEN]},
+                )
+        return self.async_show_form(step_id="user", data_schema=self._schema(user_input or {}, listen_field), errors=errors)
+
+    async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
+        """Change port, prefix, sender and receiver address without removing the integration."""
+        entry = self._get_reconfigure_entry()
+        current = {**entry.data, **DEFAULTS, **entry.options}
+        errors: dict[str, str] = {}
+        choices, listen_field = await async_listen_field(self.hass, str(current[OPT_LISTEN]))
+        if user_input is not None:
+            port = int(user_input[CONF_PORT])
+            if port != int(entry.data[CONF_PORT]):
+                await self.async_set_unique_id(f"udp_{port}")
+                self._abort_if_unique_id_configured()
+                errors, clean = await self._async_check(user_input, choices)
+            else:
+                # the running receiver holds its own port: only check the other fields
+                errors, clean = await self._async_check_same_port(user_input, choices)
+            if not errors:
+                return self.async_update_reload_and_abort(
+                    entry,
+                    unique_id=f"udp_{clean[CONF_PORT]}",
+                    title=f"Loxone Logger (UDP {clean[CONF_PORT]})",
+                    data={CONF_PORT: clean[CONF_PORT], CONF_PREFIX: clean[CONF_PREFIX]},
+                    options={**entry.options, OPT_SOURCE: clean[OPT_SOURCE], OPT_LISTEN: clean[OPT_LISTEN]},
+                )
+            current = {**current, **user_input}
+        return self.async_show_form(step_id="reconfigure", data_schema=self._schema(current, listen_field), errors=errors)
+
+    async def _async_check_same_port(self, user_input: dict[str, Any], choices: list[str]) -> tuple[dict[str, str], dict[str, Any]]:
+        errors: dict[str, str] = {}
+        prefix = str(user_input[CONF_PREFIX]).strip()
+        source = _check_source(user_input.get(OPT_SOURCE, ""))
+        listen = net.check_listen(user_input.get(OPT_LISTEN, net.LISTEN_AUTO), choices)
+        if not PREFIX_RE.match(prefix):
+            errors[CONF_PREFIX] = "bad_prefix"
+        if source is None:
+            errors[OPT_SOURCE] = "bad_source"
+        if listen is None:
+            errors[OPT_LISTEN] = "bad_listen"
+        elif await async_resolve(self.hass, listen) is None:
+            errors[OPT_LISTEN] = "no_address"
+        return errors, {CONF_PORT: int(user_input[CONF_PORT]), CONF_PREFIX: prefix, OPT_SOURCE: source, OPT_LISTEN: listen}
 
     @staticmethod
     @callback
