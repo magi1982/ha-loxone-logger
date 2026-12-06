@@ -2,6 +2,12 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [0.3.2] – 2026-12-06
+### Changed
+- **Release zip for HACS:** every release now has the file `loxone_logger.zip`. HACS downloads this file (`hacs.json`: `zip_release`). GitHub counts the downloads per release. Install and update stay the same.
+### Tests
+- `hacs.json` and the release workflow are checked for the zip.
+
 ## [0.3.1] – 2026-12-06
 ### Changed
 - **Marketplace ready:** `categories` in `manifest.json`; the HACS check now runs without `ignore` (brands, topics and description are set).

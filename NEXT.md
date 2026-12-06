@@ -50,7 +50,7 @@ Problem: Abgewiesene Zeilen sieht man heute nur als Zahl (`Verworfene Zeilen`, G
 - Was sendet `NFC.Ula` mit `<v>` genau, und kommt `Ula` vor oder nach `As`? (1 s Wartezeit ggf. anpassen)
 - Haben Alarm-Baustein und NFC Code Touch ein eigenes Logging-Feld, oder braucht es Merker?
 
-## Idee (nicht gebaut, 06.12.2026): Downloads zählen über Release-zip
+## Umgesetzt in 0.3.2 („mach es“ am 06.12.2026): Downloads zählen über Release-zip
 - **Was:** Bei jedem Release hängt ein Workflow automatisch ein zip an (`loxone_logger.zip` mit dem Inhalt von `custom_components/loxone_logger`). In `hacs.json` kommen `"zip_release": true` und `"filename": "loxone_logger.zip"`. HACS lädt dann genau dieses zip.
 - **Warum:** Heute zählt GitHub keine Installationen (keine Release-Dateien → 0 Downloads; HACS lädt das Repo-Archiv, das wird nicht gezählt). Mit dem zip zählt GitHub jeden Download pro Release (`download_count` über die API).
 - **Grenzen:** zählt Downloads, nicht Nutzer – jedes Update zählt neu; manuelle Installationen fehlen. Für aktive Installationen zusätzlich die Home-Assistant-Analytics anschauen (nur Nutzer mit eingeschalteten Analytics, also eine Untergrenze).

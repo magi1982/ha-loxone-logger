@@ -38,6 +38,14 @@ jobs:
           previous="$(git tag --list 'v*.*.*' --sort=-v:refname | grep -vx "${TAG}" | head -n1 || true)"
           python3 tools/release_notes.py "${TAG}" "${previous}" > notes.md
           cat notes.md
+      - name: Build the HACS zip
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          # HACS downloads this file (hacs.json: zip_release). GitHub counts every download.
+          (cd custom_components/loxone_logger && zip -r -X "$GITHUB_WORKSPACE/loxone_logger.zip" . -x '*__pycache__*' '*.pyc')
+          unzip -l loxone_logger.zip
+          unzip -l loxone_logger.zip | grep -q ' manifest.json$'
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,4 +54,4 @@ jobs:
           if gh release view "${TAG}" > /dev/null 2>&1; then
             echo "Release ${TAG} exists already. Bump the version first."; exit 1
           fi
-          gh release create "${TAG}" --title "${TAG}" --notes-file notes.md --target "${GITHUB_SHA}"
+          gh release create "${TAG}" --title "${TAG}" --notes-file notes.md --target "${GITHUB_SHA}" "loxone_logger.zip"
