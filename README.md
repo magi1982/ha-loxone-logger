@@ -18,26 +18,6 @@
 
 Loxone Logger brings **any** Loxone value into Home Assistant: inputs, outputs, every single light circuit, relays, sensors. You do **not** need to show the values in the Loxone app, and you do **not** need virtual outputs. The Miniserver sends each change with its own **logger** over UDP. The integration only listens. It never sends commands to Loxone.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-01-logger-text-in-loxone-config-dark.png">
-  <img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-01-logger-text-in-loxone-config.png" width="100%" alt="Logger text in Loxone Config">
-</picture>
-
-> The screenshots show the German interface with sample data. With Home Assistant set to English, everything appears in English.
-
-## Highlights
-
-<table>
-  <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-02-geraet-mit-entitaeten.png" width="100%" alt="Device with entities"><br><b>Device with entities</b><br><sub>Every room becomes a device, every value an entity – also lights, alarm and NFC Code Touch.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-03-diagnose-probleme.png" width="100%" alt="Diagnostics &amp; problems"><br><b>Diagnostics &amp; problems</b><br><sub>Sensors show what arrives – and which objects are not taken, and why.</sub></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-04-reparaturen.png" width="100%" alt="Repairs"><br><b>Repairs</b><br><sub>Limit the receiver, confirm new values, keep the history after a rename.</sub></td>
-    <td width="50%"></td>
-  </tr>
-</table>
-
 ## How it works
 1. In Loxone Config, create **one** logger with the address `/dev/udp/<Home Assistant IP>/<port>`.
 2. Give the logger to each object you want, and write a short text with a fixed scheme.
@@ -293,26 +273,6 @@ The structure and naming follow [PyLoxone](https://github.com/JoDehli/PyLoxone) 
 > Stand: **0.3.0** · Home Assistant 2025.1 oder neuer · Qualitätsstufe: **Platinum** (Selbsteinschätzung, siehe [quality_scale.yaml](custom_components/loxone_logger/quality_scale.yaml))
 
 Loxone Logger holt **jeden** Loxone-Wert nach Home Assistant: Eingänge, Ausgänge, jeden einzelnen Lichtkreis, Relais, Sensoren. Du musst die Werte **nicht** in der Loxone-App anzeigen und brauchst **keine** virtuellen Ausgänge. Der Miniserver sendet jede Änderung mit seinem eigenen **Logger** per UDP. Die Integration hört nur zu. Sie sendet nie Befehle an Loxone.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-01-logger-text-in-loxone-config-dark.png">
-  <img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-01-logger-text-in-loxone-config.png" width="100%" alt="Logger-Text in Loxone Config">
-</picture>
-
-> Die Bilder zeigen die deutsche Oberfläche mit Beispieldaten.
-
-## Das Wichtigste
-
-<table>
-  <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-02-geraet-mit-entitaeten.png" width="100%" alt="Gerät mit Entitäten"><br><b>Gerät mit Entitäten</b><br><sub>Jeder Raum wird ein Gerät, jeder Wert eine Entität – auch Licht, Alarm und NFC Code Touch.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-03-diagnose-probleme.png" width="100%" alt="Diagnose &amp; Probleme"><br><b>Diagnose &amp; Probleme</b><br><sub>Sensoren zeigen, was ankommt – und welche Objekte nicht übernommen werden und warum.</sub></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-04-reparaturen.png" width="100%" alt="Reparaturen"><br><b>Reparaturen</b><br><sub>Empfänger einschränken, neue Werte bestätigen, nach dem Umbenennen den Verlauf behalten.</sub></td>
-    <td width="50%"></td>
-  </tr>
-</table>
 
 ## So funktioniert es
 1. Lege in Loxone Config **einen** Logger mit der Adresse `/dev/udp/<IP von Home Assistant>/<Port>` an.
