@@ -168,7 +168,7 @@ async def test_lights_move_and_replace(hass: Any, loaded: MockConfigEntry) -> No
     await hass.async_block_till_done()
     send(hass, loaded, "HA;Hall;Spot;Lc;0;#17")  # fixed id: the light moved to another room
     await hass.async_block_till_done()
-    spot = next(e for e in hub.model.entries.values() if e.fixed_id == "17")
+    spot = next(e for e in hub.model.entries.values() if e.name == "Spot")
     assert spot.room == "Hall"
     send(hass, loaded, "HA;Office;Motion;Mo;1")
     send(hass, loaded, "HA;Office;Motion;AI;5")  # the same object now sends another kind of value

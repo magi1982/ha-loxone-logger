@@ -81,9 +81,9 @@ class Stats:
     ignored_sender: int = 0
     limit_hits: int = 0
     last_ignored_sender: str | None = None
-    unknown_codes: Counter = field(default_factory=Counter)
-    reject_reasons: Counter = field(default_factory=Counter)
-    last_lines: deque = field(default_factory=lambda: deque(maxlen=LAST_LINES))
+    unknown_codes: Counter[str] = field(default_factory=Counter)
+    reject_reasons: Counter[str] = field(default_factory=Counter)
+    last_lines: deque[dict[str, str]] = field(default_factory=lambda: deque(maxlen=LAST_LINES))
     last_value: str | None = None
 
     def add_line(self, status: str, line: str) -> None:
@@ -122,7 +122,7 @@ class Hub:
         self.port = int(entry.data[CONF_PORT])
         self.prefix = str(entry.data[CONF_PREFIX])
         self.opts: dict[str, Any] = {**DEFAULTS, **entry.options}
-        self.store: Store[dict] = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}")
+        self.store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}")
         self.model = Model(limit=int(self.opts[OPT_LIMIT]))
         self.stats = Stats()
         self.entities: dict[str, Any] = {}
@@ -136,7 +136,7 @@ class Hub:
         self._hub_device_id: str | None = None
         self.problems = problems.ProblemLog()
         self._problems_shown = -1  # version of the problem log that the sensor shows
-        self._issue_shown: tuple | None = None  # objects and reasons in the Repairs issue
+        self._issue_shown: tuple[Any, ...] | None = None  # objects and reasons in the Repairs issue
         self._rename_checked: set[str] = set()
         self.senders = net.SenderLog()  # senders while no sender filter is set (suggestion in Repairs)
         self.listen_host: str | None = None
@@ -210,7 +210,7 @@ class Hub:
             self._transport = None
         await self.store.async_save(self._data())
 
-    def _data(self) -> dict:
+    def _data(self) -> dict[str, Any]:
         return self.model.to_dict()
 
     @callback
@@ -235,7 +235,8 @@ class Hub:
     def _get_device(self, reg: dr.DeviceRegistry, ident: tuple[str, str]) -> dr.DeviceEntry | None:
         """Find a device of this config entry. Home Assistant 2026.8+ scopes identifiers to the config entry."""
         if hasattr(reg, "async_get_device_by_identifier"):
-            return reg.async_get_device_by_identifier(ident, self.entry_id)
+            found: dr.DeviceEntry | None = reg.async_get_device_by_identifier(ident, self.entry_id)
+            return found
         return reg.async_get_device(identifiers={ident})  # older Home Assistant
 
     @callback

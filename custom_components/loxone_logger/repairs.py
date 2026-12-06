@@ -90,7 +90,8 @@ class RenameFlow(_BaseFlow):
         hub = _hub(self.hass, self.data)
         if hub is None:
             return self._gone()
-        old, new = str(self.data.get("old", "")), str(self.data.get("new", ""))
+        data: dict[str, Any] = dict(self.data or {})
+        old, new = str(data.get("old", "")), str(data.get("new", ""))
         if old not in hub.model.entries or (new not in hub.model.entries and new not in hub.model.pending):
             return self.async_abort(reason="nothing_left")
         if user_input is not None:

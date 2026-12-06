@@ -2,6 +2,19 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## 0.3.0 – 2026-12-06
+### Added
+- **Reconfigure:** change the port, the prefix, the sender and the receiver address under ⋮ → *Reconfigure*. Values and entities stay.
+- Icons for the diagnostic sensors and the "armed" sensor come from icon translations.
+- README: sections for data updates, supported devices, use cases with an example automation, troubleshooting and removal (English and German).
+- `quality_scale.yaml`: the integration meets every rule of the Home Assistant quality scale up to **Platinum** (self-assessed; rules that do not apply are marked exempt with a reason).
+### Changed
+- New installations start with the diagnostic sensors *Ignored datagrams*, *Last value* and *Unknown codes* switched off. Switch them on under the device. Existing installations keep them.
+- Start-up errors ("no address", "port not free") are translated.
+### Tests
+- New tests that run inside Home Assistant: setup, reconfigure and options dialogs (100 % covered), start and stop, entities from logger lines, lights, events, alarm and NFC Code Touch, every Repairs dialog, diagnostics. Total coverage ≥ 95 % is checked in CI.
+- The whole integration passes `mypy --strict`.
+
 ## [0.2.8] – 2026-12-04
 ### Security
 - The receiver no longer listens on all network interfaces. New option **Receiver address**: *Automatic* (default, the main address of Home Assistant), one address of Home Assistant, or *All interfaces* (not recommended). The port test in the setup uses the same address. Fixes the CodeQL alert “Binding a socket to all network interfaces”.
