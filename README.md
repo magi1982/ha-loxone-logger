@@ -215,6 +215,18 @@ The structure and naming follow [PyLoxone](https://github.com/JoDehli/PyLoxone) 
 
 ---
 
+
+<!-- magi-builds-more:start:en -->
+## More from magi builds
+
+| Project | What it does |
+|---|---|
+| [Family Planer](https://github.com/magi1982/ha-family-planer) | Chores with fair coins, rewards, calendars, school timetable and pets – the family dashboard for Home Assistant. |
+| [Family Lists](https://github.com/magi1982/ha-family-lists) | Every to-do and shopping list, sorted like the aisles of your shop – with an optional secure web page. |
+| [Bifrost](https://github.com/magi1982/ha-bifrost) | Local, explainable presence detection: is the house empty? With confidence and reasons. |
+| [Worldmap](https://github.com/magi1982/ha-worldmap) | All your trips on one map – from GPS, photos and Google Timeline, with a travel film and postcards. |
+<!-- magi-builds-more:end:en -->
+
 <a id="deutsch"></a>
 
 # Loxone Logger für Home Assistant (Deutsch)
@@ -427,3 +439,14 @@ Jeder Loxone Miniserver (Gen 1 und Gen 2) mit einem Logger mit UDP-Ziel. Jedes O
 
 ## Dank
 Aufbau und Benennung orientieren sich an [PyLoxone](https://github.com/JoDehli/PyLoxone) (Apache 2.0). Es ist kein Code übernommen. Loxone ist eine Marke der Loxone Electronics GmbH. Dieses Projekt steht in keiner Verbindung zu Loxone.
+
+<!-- magi-builds-more:start:de -->
+## Mehr von magi builds
+
+| Projekt | Was es macht |
+|---|---|
+| [Family Planer](https://github.com/magi1982/ha-family-planer) | Ämtli mit fairen Münzen, Belohnungen, Kalender, Stundenplan und Tierchen – das Familien-Dashboard für Home Assistant. |
+| [Family Lists](https://github.com/magi1982/ha-family-lists) | Alle To-do- und Einkaufslisten, sortiert wie die Gänge im Laden – mit optionaler sicherer Webseite. |
+| [Bifrost](https://github.com/magi1982/ha-bifrost) | Lokale, erklärbare Anwesenheitserkennung: Ist das Haus leer? Mit Sicherheit und Begründung. |
+| [Worldmap](https://github.com/magi1982/ha-worldmap) | Alle Reisen auf einer Karte – aus GPS, Fotos und Google Timeline, mit Reisefilm und Postkarten. |
+<!-- magi-builds-more:end:de -->
