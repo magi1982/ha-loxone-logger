@@ -1,12 +1,42 @@
-<p align="center"><img src="custom_components/loxone_logger/brand/logo@2x.png" alt="Loxone Logger" width="289"></p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/banner.png" width="100%" alt="Loxone Logger – any Loxone value in Home Assistant, via UDP">
+</p>
 
 # Loxone Logger for Home Assistant
 
-**English** · [Deutsch](#deutsch)
+<p align="center">
+  <a href="https://github.com/magi1982/ha-loxone-logger/releases"><img src="https://img.shields.io/badge/version-0.3.0-1E63E9" alt="Version"></a>
+  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-2025.1%2B-18A0D8" alt="Home Assistant"></a>
+  <a href="https://github.com/magi1982/ha-loxone-logger/actions/workflows/ci.yaml"><img src="https://github.com/magi1982/ha-loxone-logger/actions/workflows/ci.yaml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/magi1982/ha-loxone-logger/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E" alt="License: MIT"></a>
+  <a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00" alt="Buy me a coffee"></a>
+</p>
+
+<p align="center">🇬🇧 <b>English</b> · 🇩🇪 <a href="#deutsch">Deutsch</a></p>
 
 > Status: **0.3.0** · Home Assistant 2025.1 or newer · Quality scale: **Platinum** (self-assessed, see [quality_scale.yaml](custom_components/loxone_logger/quality_scale.yaml))
 
 Loxone Logger brings **any** Loxone value into Home Assistant: inputs, outputs, every single light circuit, relays, sensors. You do **not** need to show the values in the Loxone app, and you do **not** need virtual outputs. The Miniserver sends each change with its own **logger** over UDP. The integration only listens. It never sends commands to Loxone.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-01-logger-text-in-loxone-config-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-01-logger-text-in-loxone-config.png" width="100%" alt="Logger text in Loxone Config">
+</picture>
+
+> The screenshots show the German interface with sample data. With Home Assistant set to English, everything appears in English.
+
+## Highlights
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-02-geraet-mit-entitaeten.png" width="100%" alt="Device with entities"><br><b>Device with entities</b><br><sub>Every room becomes a device, every value an entity – also lights, alarm and NFC Code Touch.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-03-diagnose-probleme.png" width="100%" alt="Diagnostics &amp; problems"><br><b>Diagnostics &amp; problems</b><br><sub>Sensors show what arrives – and which objects are not taken, and why.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-04-reparaturen.png" width="100%" alt="Repairs"><br><b>Repairs</b><br><sub>Limit the receiver, confirm new values, keep the history after a rename.</sub></td>
+    <td width="50%"></td>
+  </tr>
+</table>
 
 ## How it works
 1. In Loxone Config, create **one** logger with the address `/dev/udp/<Home Assistant IP>/<port>`.
@@ -16,10 +46,24 @@ Loxone Logger brings **any** Loxone value into Home Assistant: inputs, outputs, 
 The Miniserver sends only changes and keeps no connection open. The load is very small.
 
 ## Installation
-1. HACS → ⋮ → **Custom repositories** → add this repository, category **Integration**.
-2. Install **Loxone Logger** and restart Home Assistant.
-3. Settings → Devices & services → **Add integration** → *Loxone Logger*.
-4. Enter the UDP port (default `7000`), the prefix (default `HA`) and – recommended – the IP address of your Miniserver. Keep **Receiver address** on *Automatic*.
+
+<table>
+  <tr>
+    <td width="58%" valign="top">
+      <ul>
+        <li><b>Home Assistant 2026.11 and newer:</b> <i>Settings → Marketplace</i> → search “Loxone Logger” → install. Not in the catalogue yet? <i>Marketplace → Add from link</i> → <code>https://github.com/magi1982/ha-loxone-logger</code></li>
+        <li><b>Home Assistant 2025.1 – 2026.10:</b> HACS → ⋮ → <i>Custom repositories</i> → <code>https://github.com/magi1982/ha-loxone-logger</code>, type <i>Integration</i> → install → restart Home Assistant.</li>
+      </ul>
+      <p><b>Then:</b> <i>Settings → Devices &amp; services → Add integration → Loxone Logger</i>.</p>
+      <p>Enter the UDP port (default <code>7000</code>), the prefix (default <code>HA</code>) and – recommended – the IP address of your Miniserver. Keep <b>Receiver address</b> on <i>Automatic</i>.</p>
+    </td>
+    <td width="42%" valign="top">
+      <b>☕ Buy me a coffee</b>
+      <p>Enjoy Loxone Logger? A coffee keeps magi builds going – thank you!</p>
+      <p><a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?style=for-the-badge" alt="Buy me a coffee"></a></p>
+    </td>
+  </tr>
+</table>
 
 ## Set up the logger in Loxone Config
 1. Periphery tree → **Messages** → add a **Logger**.
@@ -200,9 +244,18 @@ Every Loxone Miniserver (Gen 1 and Gen 2) with a logger that has a UDP target. E
 - **"Port is not free":** another program uses the port. Select another port with **Reconfigure** and change the logger address in Loxone Config.
 - **Wrong sender:** the sensor *Ignored datagrams* (switched off by default, switch it on under the device) shows the last sender. Correct the sender filter with **Reconfigure**.
 
+## Security and privacy
+- **Local only.** The integration listens on one UDP port on one address of Home Assistant. No cloud, no telemetry, no outgoing connections.
+- **Nothing leaves your network.** The values stay in Home Assistant. The integration needs no password, token or key.
+- **Read only.** It never sends commands to the Miniserver.
+- **Strict input checks.** Every datagram is size-limited. Room, name and code must match allow-lists. Nothing is executed.
+- **Protect the port.** UDP has no authentication. Set the sender filter to your Miniserver and do not open the port to the internet.
+
+Details and how to report a vulnerability: [SECURITY.md](SECURITY.md).
+
 ## Remove the integration
 1. Settings → Devices & services → Loxone Logger → ⋮ → **Delete**. Home Assistant removes the entities and the stored values.
-2. HACS → Loxone Logger → ⋮ → **Remove**, then restart Home Assistant.
+2. Uninstall it in the Marketplace (or HACS → Loxone Logger → ⋮ → **Remove**), then restart Home Assistant.
 3. In Loxone Config, remove the logger from the objects or delete the logger.
 
 ## Limits
@@ -229,11 +282,37 @@ The structure and naming follow [PyLoxone](https://github.com/JoDehli/PyLoxone) 
 
 <a id="deutsch"></a>
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/banner.de.png" width="100%" alt="Loxone Logger – jeder Loxone-Wert in Home Assistant, per UDP">
+</p>
+
 # Loxone Logger für Home Assistant (Deutsch)
+
+<p align="center">🇬🇧 <a href="#loxone-logger-for-home-assistant">English</a> · 🇩🇪 <b>Deutsch</b></p>
 
 > Stand: **0.3.0** · Home Assistant 2025.1 oder neuer · Qualitätsstufe: **Platinum** (Selbsteinschätzung, siehe [quality_scale.yaml](custom_components/loxone_logger/quality_scale.yaml))
 
 Loxone Logger holt **jeden** Loxone-Wert nach Home Assistant: Eingänge, Ausgänge, jeden einzelnen Lichtkreis, Relais, Sensoren. Du musst die Werte **nicht** in der Loxone-App anzeigen und brauchst **keine** virtuellen Ausgänge. Der Miniserver sendet jede Änderung mit seinem eigenen **Logger** per UDP. Die Integration hört nur zu. Sie sendet nie Befehle an Loxone.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-01-logger-text-in-loxone-config-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-01-logger-text-in-loxone-config.png" width="100%" alt="Logger-Text in Loxone Config">
+</picture>
+
+> Die Bilder zeigen die deutsche Oberfläche mit Beispieldaten.
+
+## Das Wichtigste
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-02-geraet-mit-entitaeten.png" width="100%" alt="Gerät mit Entitäten"><br><b>Gerät mit Entitäten</b><br><sub>Jeder Raum wird ein Gerät, jeder Wert eine Entität – auch Licht, Alarm und NFC Code Touch.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-03-diagnose-probleme.png" width="100%" alt="Diagnose &amp; Probleme"><br><b>Diagnose &amp; Probleme</b><br><sub>Sensoren zeigen, was ankommt – und welche Objekte nicht übernommen werden und warum.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-logger/main/docs/images/screenshot-04-reparaturen.png" width="100%" alt="Reparaturen"><br><b>Reparaturen</b><br><sub>Empfänger einschränken, neue Werte bestätigen, nach dem Umbenennen den Verlauf behalten.</sub></td>
+    <td width="50%"></td>
+  </tr>
+</table>
 
 ## So funktioniert es
 1. Lege in Loxone Config **einen** Logger mit der Adresse `/dev/udp/<IP von Home Assistant>/<Port>` an.
@@ -243,10 +322,24 @@ Loxone Logger holt **jeden** Loxone-Wert nach Home Assistant: Eingänge, Ausgän
 Der Miniserver sendet nur Änderungen und hält keine Verbindung offen. Die Last ist sehr klein.
 
 ## Installation
-1. HACS → ⋮ → **Benutzerdefinierte Repositories** → dieses Repository hinzufügen, Kategorie **Integration**.
-2. **Loxone Logger** installieren und Home Assistant neu starten.
-3. Einstellungen → Geräte & Dienste → **Integration hinzufügen** → *Loxone Logger*.
-4. UDP-Port (Standard `7000`), Kennung (Standard `HA`) und – empfohlen – die IP-Adresse deines Miniservers eingeben. Lass die **Empfangsadresse** auf *Automatisch*.
+
+<table>
+  <tr>
+    <td width="58%" valign="top">
+      <ul>
+        <li><b>Home Assistant 2026.11 und neuer:</b> <i>Einstellungen → Marketplace</i> → «Loxone Logger» suchen → installieren. Noch nicht im Katalog? <i>Marketplace → Über Link hinzufügen</i> → <code>https://github.com/magi1982/ha-loxone-logger</code></li>
+        <li><b>Home Assistant 2025.1 – 2026.10:</b> HACS → ⋮ → <i>Benutzerdefinierte Repositories</i> → <code>https://github.com/magi1982/ha-loxone-logger</code>, Typ <i>Integration</i> → installieren → Home Assistant neu starten.</li>
+      </ul>
+      <p><b>Danach:</b> <i>Einstellungen → Geräte &amp; Dienste → Integration hinzufügen → Loxone Logger</i>.</p>
+      <p>UDP-Port (Standard <code>7000</code>), Kennung (Standard <code>HA</code>) und – empfohlen – die IP-Adresse deines Miniservers eingeben. Lass die <b>Empfangsadresse</b> auf <i>Automatisch</i>.</p>
+    </td>
+    <td width="42%" valign="top">
+      <b>☕ Kaffee spendieren</b>
+      <p>Gefällt dir Loxone Logger? Ein Kaffee hält magi builds am Laufen – danke!</p>
+      <p><a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?style=for-the-badge" alt="Buy me a coffee"></a></p>
+    </td>
+  </tr>
+</table>
 
 ## Logger in Loxone Config einrichten
 1. Peripheriebaum → **Mitteilungen** → **Logger** hinzufügen.
@@ -427,9 +520,18 @@ Jeder Loxone Miniserver (Gen 1 und Gen 2) mit einem Logger mit UDP-Ziel. Jedes O
 - **„Port ist nicht frei“:** Ein anderes Programm nutzt den Port. Wähle mit **Neu konfigurieren** einen anderen Port und ändere die Logger-Adresse in Loxone Config.
 - **Falscher Absender:** Der Sensor *Ignorierte Datagramme* (standardmässig aus, schalte ihn beim Gerät ein) zeigt den letzten Absender. Korrigiere den Absender-Filter mit **Neu konfigurieren**.
 
+## Sicherheit und Datenschutz
+- **Nur lokal.** Die Integration hört auf einem UDP-Port an einer Adresse von Home Assistant. Keine Cloud, keine Telemetrie, keine ausgehenden Verbindungen.
+- **Nichts verlässt dein Netzwerk.** Die Werte bleiben in Home Assistant. Die Integration braucht kein Passwort, kein Token und keinen Schlüssel.
+- **Nur lesen.** Sie sendet nie Befehle an den Miniserver.
+- **Strenge Prüfung.** Jedes Datagramm ist in der Grösse begrenzt. Raum, Name und Kürzel müssen erlaubten Mustern entsprechen. Nichts wird ausgeführt.
+- **Schütze den Port.** UDP hat keine Anmeldung. Stell den Absender-Filter auf deinen Miniserver und öffne den Port nicht ins Internet.
+
+Details und wie du eine Sicherheitslücke meldest: [SECURITY.md](SECURITY.md).
+
 ## Integration entfernen
 1. Einstellungen → Geräte & Dienste → Loxone Logger → ⋮ → **Löschen**. Home Assistant entfernt die Entitäten und die gespeicherten Werte.
-2. HACS → Loxone Logger → ⋮ → **Entfernen**, danach Home Assistant neu starten.
+2. Im Marketplace deinstallieren (oder HACS → Loxone Logger → ⋮ → **Entfernen**), danach Home Assistant neu starten.
 3. Entferne in Loxone Config den Logger bei den Objekten oder lösche den Logger.
 
 ## Grenzen
