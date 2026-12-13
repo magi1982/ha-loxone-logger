@@ -50,7 +50,12 @@ jobs:
       - name: Python-Risiken (Bandit)
         run: |
           if git ls-files '*.py' | grep -q .; then
-            bandit -q -ll -r . -x ./tests,./.venv
+            # Hat das Projekt eine eigene Bandit-Einstellung, gilt sie (Ausnahmen, Ordner).
+            if grep -qs '^\[tool.bandit\]' pyproject.toml; then
+              bandit -q -ll -r . -c pyproject.toml -x ./tests,./tests_ha,./.venv
+            else
+              bandit -q -ll -r . -x ./tests,./tests_ha,./.venv
+            fi
           fi
 
       - name: Abhängigkeiten (pip-audit)
