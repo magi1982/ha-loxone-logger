@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/secrets.yaml)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(./CLAUDE.local.md)",
+      "Read(**/package-lock.json)",
+      "Read(**/yarn.lock)",
+      "Read(**/pnpm-lock.yaml)",
+      "Read(**/poetry.lock)",
+      "Read(**/uv.lock)",
+      "Read(**/node_modules/**)",
+      "Read(**/dist/**)",
+      "Read(**/build/**)",
+      "Read(**/.next/**)",
+      "Read(**/coverage/**)",
+      "Read(**/htmlcov/**)",
+      "Read(**/.venv/**)",
+      "Read(**/__pycache__/**)",
+      "Read(**/*.min.js)",
+      "Read(**/*.map)",
+      "Read(**/*.log)",
+      "Read(**/*.sqlite)",
+      "Read(**/*.db)"
+    ]
+  }
+}

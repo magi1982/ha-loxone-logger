@@ -30,3 +30,10 @@ python3 tools/send_lines.py <ha-ip> 7000 demo     # send example lines to Home A
 - `sensor.py`, `binary_sensor.py`, `entity.py` – entities. `repairs.py` – fix flows (orphans, pending, rename).
 - `config_flow.py` – setup (port, prefix) and options. `diagnostics.py` – download.
 - PyLoxone (Apache 2.0) is the reference for structure and naming. No code is copied so far.
+
+## Agent team (plugin `agenten-team`)
+- General rules, UX and security come from the plugin `agenten-team` (repo `magi1982/claude-agents`).
+- German answers use Swiss spelling: always "ss", never the Eszett.
+- When the maintainer says "**mach es**": run the skill `agenten-team:mach-es` (plan → build on a `claude/…` branch → UX → tester → security → review → reflect → report). Ask before every push.
+- If the plugin is not loaded: follow the same steps with built-in subagents and say in the report that the plugin was missing.
+- UI work follows the shared design system (skill `agenten-team:design-system`).
