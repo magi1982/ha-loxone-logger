@@ -3,6 +3,8 @@
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
 ## [0.3.3] – 2026-12-14
+### Privacy
+- **Diagnostics without names:** the diagnostics file no longer shows raw values and rejected lines. Text values (for example `NFC.Ula`, `TXT`) can be the name of a person. The last lines show only room, name and code; rejected lines and the last line of each problem show `**REDACTED**`. You can share the file in an issue.
 ### Security
 - **Flood protection:** the receiver parses at most 200 datagrams per second (short bursts up to 400). It drops more datagrams before it reads them and counts them in the diagnostics (`rate_limited`).
 - **Foreign senders:** the problem list gets at most one new "foreign sender" entry per sender and minute. The counter *Ignored datagrams* still counts every datagram.
