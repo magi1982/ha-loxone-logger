@@ -98,6 +98,18 @@ async def test_rejected_and_foreign_lines_are_counted(hass: Any, loaded: MockCon
     assert MINISERVER not in str(diag) and HA_IP not in str(diag)
 
 
+async def test_diagnostics_hide_text_values_and_rejected_lines(hass: Any, loaded: MockConfigEntry) -> None:
+    send(hass, loaded, "HA;Entrance;Door;NFC.Ula;Example Person", "HA;Off ice;Motion;Mo;Secret value")
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=30))
+    await hass.async_block_till_done()
+    diag = await async_get_config_entry_diagnostics(hass, loaded)
+    text = str(diag)
+    assert "Example Person" not in text and "Secret value" not in text
+    lines = diag["hub"]["stats"]["last_lines"]
+    assert any(row["line"] == "Entrance;Door;NFC.Ula;**REDACTED**" for row in lines)
+    assert all(item["last_line"] == "**REDACTED**" for item in diag["hub"]["problems"])
+
+
 async def test_events(hass: Any, entry: MockConfigEntry, udp: AsyncMock) -> None:
     hass.config_entries.async_update_entry(entry, options={**entry.options, "fire_events": True})
     assert await hass.config_entries.async_setup(entry.entry_id)
