@@ -61,7 +61,11 @@ jobs:
       - name: Abhängigkeiten (pip-audit)
         run: |
           shopt -s nullglob
-          for f in requirements*.txt; do pip-audit --strict -r "$f"; done
+          # Nur was ausgeliefert wird. Test- und Dev-Pakete (z. B. eine alte HA-Version für Tests) meldet Dependabot.
+          for f in requirements*.txt; do
+            case "$f" in *test*|*dev*) continue ;; esac
+            pip-audit --strict -r "$f"
+          done
 
       - name: GitHub Actions (zizmor)
         run: zizmor --min-severity medium .github/workflows
