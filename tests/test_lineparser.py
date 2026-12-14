@@ -1,4 +1,15 @@
-from logic.lineparser import MAX_DATAGRAM, MAX_LINES, Record, Rejected, make_key, parse_datagram, parse_line, parse_value
+from logic.lineparser import (
+    MAX_DATAGRAM,
+    MAX_ECHO,
+    MAX_LINES,
+    Record,
+    Rejected,
+    clean_line,
+    make_key,
+    parse_datagram,
+    parse_line,
+    parse_value,
+)
 
 # Example data only – no real room names or logger lines.
 
@@ -97,3 +108,16 @@ def test_logger_name_that_contains_the_prefix():
     # header ends with a logger called "HA" → the line contains "HA;" twice; our record is the last one
     assert rec("Miniserver 10:00;HA;HA;Office;Motion;Mo;1").name == "Motion"
     assert rec("Miniserver 10:00;Logger HA;HA;Office;Motion;Mo;0").number == 0
+
+
+def test_rejected_line_has_no_control_characters():
+    result = parse_line("HA;Office;Mo\x1b[2J;Mo;1\x07", "HA")
+    assert isinstance(result, Rejected)
+    assert not any(ord(c) < 32 or ord(c) == 127 for c in result.line)
+    assert "HA;Office;Mo [2J;Mo;1" in result.line
+
+
+def test_clean_line():
+    assert clean_line("a\tb\x1bc\x7f") == "a b c"
+    assert len(clean_line("x" * 1000)) == MAX_ECHO
+    assert len(clean_line("x" * 1000, length=512)) == 512

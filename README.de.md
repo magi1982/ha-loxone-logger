@@ -177,7 +177,7 @@ Alle Optionen haben im Dialog eine Beschreibung.
 | Nur diesen Absender annehmen | leer | Ignoriert Datagramme von anderen IP-Adressen. Empfohlen. |
 | Empfangsadresse | Automatisch | Die Adresse von Home Assistant, die die Zeilen empfängt. *Automatisch* nimmt die Hauptadresse. *Alle Netzwerkkarten* ist nicht empfohlen. |
 | Vor offenem Empfänger warnen | ein | Meldung unter Reparaturen, solange der Empfänger jeden Absender annimmt oder auf allen Netzwerkkarten empfängt. Der Dialog schlägt den Absender vor. |
-| Neue Werte sofort anlegen | ein | Aus: Neue Werte warten unter Reparaturen, bis du sie bestätigst. |
+| Neue Werte sofort anlegen | ein | Aus: Neue Werte warten unter Reparaturen, bis du sie bestätigst. Ohne Absender-Filter warten neue Werte immer unter Reparaturen. |
 | Lichtart automatisch erkennen | ein | Lernt die Art bei `Lc`. |
 | Räume den Bereichen zuordnen | ein | Ein neues Raum-Gerät kommt in den Bereich mit gleichem Namen. |
 | Für jeden Wert ein Ereignis senden | aus | Ereignis `loxone_logger_received` (zum Mitschauen und für Automationen). |

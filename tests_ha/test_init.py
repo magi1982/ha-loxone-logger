@@ -17,6 +17,8 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 
 from custom_components.loxone_logger.const import DOMAIN, EVENT_IMPULSE, EVENT_RECEIVED, OPT_SOURCE
 from custom_components.loxone_logger.diagnostics import async_get_config_entry_diagnostics
+from custom_components.loxone_logger.logic import net
+from custom_components.loxone_logger.logic.lineparser import parse_datagram
 
 from .conftest import HA_IP, MINISERVER, send
 
@@ -195,3 +197,48 @@ async def test_diagnostic_sensors_update(hass: Any, loaded: MockConfigEntry) -> 
     assert received.state == "1"
     problems = next(s for i, s in states.items() if i.endswith("_problems"))
     assert problems.state == "1" and problems.attributes["objects"]
+
+
+async def test_flood_is_dropped_before_parsing(hass: Any, loaded: MockConfigEntry) -> None:
+    hub = loaded.runtime_data
+    hub.rate_limit = net.RateLimit(rate=1.0, burst=3)
+    with patch("custom_components.loxone_logger.hub.parse_datagram", wraps=parse_datagram) as parse:
+        for i in range(10):
+            send(hass, loaded, f"HA;Office;Value{i};AI;{i}")
+        await hass.async_block_till_done()
+    assert parse.call_count == 3
+    assert hub.stats.datagrams == 10
+    assert hub.stats.rate_limited == 7
+    assert len(hub.model.entries) == 3
+    diag = await async_get_config_entry_diagnostics(hass, loaded)
+    assert "rate_limited" in str(diag)
+
+
+async def test_foreign_sender_one_problem_per_minute(hass: Any, loaded: MockConfigEntry) -> None:
+    hub = loaded.runtime_data
+    with patch.object(hub.problems, "add", wraps=hub.problems.add) as add:
+        for _ in range(5):
+            send(hass, loaded, "HA;Office;Motion;Mo;1", sender="198.51.100.66")
+        send(hass, loaded, "HA;Office;Motion;Mo;1", sender="198.51.100.67")
+    assert add.call_count == 2  # one per sender
+    assert hub.stats.ignored_sender == 6
+    assert not hub.model.entries
+
+
+async def test_rejected_line_without_control_characters(hass: Any, loaded: MockConfigEntry) -> None:
+    hub = loaded.runtime_data
+    send(hass, loaded, "HA;Office;Mo\x1b[31m;Mo;1")
+    line = hub.stats.last_lines[-1]["line"]
+    assert "\x1b" not in line and line.startswith("HA;Office;Mo [31m")
+
+
+async def test_no_sender_filter_new_values_wait(hass: Any, entry: MockConfigEntry, udp: AsyncMock) -> None:
+    hass.config_entries.async_update_entry(entry, options={**entry.options, OPT_SOURCE: ""})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    hub = entry.runtime_data
+    send(hass, entry, "HA;Office;Motion;Mo;1", sender="198.51.100.66")
+    await hass.async_block_till_done()
+    assert not hub.model.entries
+    assert "office/motion" in hub.model.pending
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"pending_{entry.entry_id}") is not None

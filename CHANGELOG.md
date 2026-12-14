@@ -2,6 +2,15 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [0.3.3] – 2026-12-14
+### Security
+- **Flood protection:** the receiver parses at most 200 datagrams per second (short bursts up to 400). It drops more datagrams before it reads them and counts them in the diagnostics (`rate_limited`).
+- **Foreign senders:** the problem list gets at most one new "foreign sender" entry per sender and minute. The counter *Ignored datagrams* still counts every datagram.
+- **Clean log lines:** control characters in rejected lines and in received lines become spaces in the debug log and in the diagnostics.
+- **No sender filter:** without a sender filter, new values do not become entities at once. They wait in Repairs until you confirm them. Set the sender filter to your Miniserver to create new values at once again.
+### Tests
+- Tests for the rate limit, the sender throttle, the clean lines and the pending values without a sender filter.
+
 ## [0.3.2] – 2026-12-06
 ### Changed
 - **Release zip for HACS:** every release now has the file `loxone_logger.zip`. HACS downloads this file (`hacs.json`: `zip_release`). GitHub counts the downloads per release. Install and update stay the same.
