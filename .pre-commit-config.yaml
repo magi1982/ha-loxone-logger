@@ -1,0 +1,51 @@
+# Vorlage für .pre-commit-config.yaml (Python-Projekte)
+# Einrichten: pip install pre-commit && pre-commit install && pre-commit install --hook-type pre-push
+# Versionen mit "pre-commit autoupdate" aktuell halten. Dependabot kann das nicht.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-json
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check
+        args: ["--fix"]
+      - id: ruff-format
+
+  # Schweizer Rechtschreibung: kein Eszett in Texten (erlaubt nur in Anführungszeichen, z. B. in der Regel selbst)
+  - repo: local
+    hooks:
+      - id: kein-eszett
+        name: Schweizer Rechtschreibung (ss statt Eszett)
+        language: pygrep
+        entry: '(?<!\u201e)[\u00df\u1e9e]'
+        types: [text]
+
+  # Optional, wenn das Projekt Typen prüft:
+  # - repo: https://github.com/pre-commit/mirrors-mypy
+  #   rev: v2.4.1
+  #   hooks:
+  #     - id: mypy
+
+  # Projekt-eigene Prüfung vor jedem Push (z. B. family-planer scripts/check.sh)
+  # - repo: local
+  #   hooks:
+  #     - id: check
+  #       name: Projekt-Prüfung
+  #       entry: scripts/check.sh
+  #       language: system
+  #       pass_filenames: false
+  #       stages: [pre-push]
