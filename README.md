@@ -177,7 +177,7 @@ All options have a description in the dialog.
 | Accept only this sender | empty | Ignores datagrams from other IP addresses. Recommended. |
 | Receiver address | Automatic | The address of Home Assistant that receives the lines. *Automatic* takes the main address. *All interfaces* is not recommended. |
 | Warn about an open receiver | on | Repairs message while the receiver accepts every sender or listens on all interfaces. The fix dialog suggests the sender. |
-| Create new values at once | on | Off: new values wait in Repairs until you confirm them. |
+| Create new values at once | on | Off: new values wait in Repairs until you confirm them. Without a sender filter, new values always wait in Repairs. |
 | Detect the light kind automatically | on | Learns the kind for `Lc`. |
 | Assign rooms to areas | on | A new room device goes into the area with the same name. |
 | Send an event for every value | off | Event `loxone_logger_received` (for watching and automations). |

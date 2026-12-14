@@ -57,7 +57,7 @@ from .const import (
     STORAGE_VERSION,
 )
 from .logic import codes, net, problems
-from .logic.lineparser import Record, Rejected, parse_datagram
+from .logic.lineparser import Record, Rejected, clean_line, parse_datagram
 from .logic.model import RENAME_MIN_VALUES, Entry, Model, area_key
 from .netinfo import async_resolve
 
@@ -80,6 +80,7 @@ class Stats:
     rejected: int = 0
     ignored_sender: int = 0
     limit_hits: int = 0
+    rate_limited: int = 0  # datagrams dropped because too many arrived
     last_ignored_sender: str | None = None
     unknown_codes: Counter[str] = field(default_factory=Counter)
     reject_reasons: Counter[str] = field(default_factory=Counter)
@@ -97,6 +98,7 @@ class Stats:
             "reject_reasons": dict(self.reject_reasons),
             "ignored_sender": self.ignored_sender,
             "limit_hits": self.limit_hits,
+            "rate_limited": self.rate_limited,
             "unknown_codes": dict(self.unknown_codes.most_common(20)),
             "last_lines": list(self.last_lines),
         }
@@ -139,6 +141,8 @@ class Hub:
         self._issue_shown: tuple[Any, ...] | None = None  # objects and reasons in the Repairs issue
         self._rename_checked: set[str] = set()
         self.senders = net.SenderLog()  # senders while no sender filter is set (suggestion in Repairs)
+        self.rate_limit = net.RateLimit()  # drop floods before we parse them
+        self.sender_throttle = net.SenderThrottle()  # one "foreign sender" problem per sender and minute
         self.listen_host: str | None = None
 
     # ---------- identities
@@ -381,13 +385,17 @@ class Hub:
     def handle_datagram(self, data: bytes, sender: str) -> None:
         self.stats.datagrams += 1
         self._stats_dirty = True
+        if not self.rate_limit.allow(time.monotonic()):
+            self.stats.rate_limited += 1  # too many datagrams: drop them before we parse them
+            return
         allowed = str(self.opts[OPT_SOURCE] or "")
         if not allowed:
             self.senders.add(sender)
         elif sender != allowed:
             self.stats.ignored_sender += 1
             self.stats.last_ignored_sender = sender
-            self.problems.add(problems.IGNORED_SENDER, problems.Parts("", "", "", ""), sender, time.time(), detail=sender)
+            if self.sender_throttle.allow(sender, time.monotonic()):
+                self.problems.add(problems.IGNORED_SENDER, problems.Parts("", "", "", ""), sender, time.time(), detail=sender)
             return
         for result in parse_datagram(data, self.prefix):
             if isinstance(result, Rejected):
@@ -405,9 +413,11 @@ class Hub:
     @callback
     def _handle_record(self, rec: Record) -> None:
         now = time.time()
-        obs = self.model.observe(rec, now, auto_adopt=bool(self.opts[OPT_AUTO_ADOPT]), learn_lights=bool(self.opts[OPT_LEARN_LIGHTS]))
+        # Without a sender filter anybody in the network can send values: new values wait in Repairs.
+        auto_adopt = bool(self.opts[OPT_AUTO_ADOPT]) and bool(self.opts[OPT_SOURCE])
+        obs = self.model.observe(rec, now, auto_adopt=auto_adopt, learn_lights=bool(self.opts[OPT_LEARN_LIGHTS]))
         self.stats.received += 1
-        line = f"{rec.room};{rec.name};{rec.code};{rec.raw}"
+        line = clean_line(f"{rec.room};{rec.name};{rec.code};{rec.raw}", length=512)
         self.stats.last_value = line
         self.stats.add_line("ok", line)
         LOG.debug("Received %s (%s)", line, obs.action)

@@ -71,7 +71,7 @@
           "allowed_source": "Empfohlen: die IP-Adresse deines Miniservers. Leer lassen, um jeden Absender anzunehmen.",
           "listen_address": "Die Adresse von Home Assistant, an die Loxone sendet. Automatisch (empfohlen) nimmt die Hauptadresse und findet sie nach einer Änderung wieder. Alle Netzwerkkarten nimmt Zeilen in jedem Netz von Home Assistant an – nimm das nur, wenn Loxone an eine andere Adresse sendet.",
           "open_receiver_hint": "Ein (empfohlen): Reparaturen zeigt eine Meldung, solange der Empfänger jeden Absender annimmt oder auf allen Netzwerkkarten empfängt. Die Meldung hilft dir, den Empfänger einzuschränken.",
-          "auto_adopt": "Ein: Ein neuer Wert wird sofort eine Entität. Aus: Neue Werte warten unter Reparaturen, bis du sie bestätigst.",
+          "auto_adopt": "Ein: Ein neuer Wert wird sofort eine Entität. Aus: Neue Werte warten unter Reparaturen, bis du sie bestätigst. Ohne Absender-Filter warten neue Werte immer unter Reparaturen.",
           "learn_lights": "Beim Kürzel Lc lernt die Integration aus den Werten, ob das Licht ein Schalter, Dimmer, RGB oder Tunable White ist. Aus: Nur Lc.sw, Lc.dim, Lc.rgb und Lc.tw legen die Art fest.",
           "assign_areas": "Ein neues Raum-Gerät kommt in den Bereich mit dem gleichen Namen. Bestehende Geräte ändern sich nicht.",
           "fire_events": "Sendet das Ereignis loxone_logger_received mit Raum, Name, Kürzel und Wert. Nutze es unter Entwicklerwerkzeuge → Ereignisse, um die Daten zu sehen. Standardmässig aus, weil es viel Verkehr erzeugt.",

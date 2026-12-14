@@ -95,3 +95,33 @@ def test_receiver_hint_has_a_fix_flow():
     assert 'kind == "open_receiver"' in repairs
     hub = (COMP / "hub.py").read_text(encoding="utf-8")
     assert '"kind": "open_receiver"' in hub and 'translation_key="open_receiver"' in hub
+
+
+def test_rate_limit_token_bucket():
+    limit = net.RateLimit(rate=10.0, burst=5)
+    assert [limit.allow(0.0) for _ in range(7)] == [True] * 5 + [False] * 2  # burst, then drop
+    assert limit.allow(0.05) is False  # half a token
+    assert limit.allow(0.1) is True  # one token back after 0.1 s
+    assert sum(limit.allow(100.0) for _ in range(20)) == 5  # never more than the burst
+    assert limit.allow(50.0) is False  # a clock that goes back gives no tokens
+
+
+def test_rate_limit_defaults():
+    assert net.MAX_RATE == 200.0 and net.MAX_BURST >= net.MAX_RATE
+    limit = net.RateLimit()
+    assert sum(limit.allow(0.0) for _ in range(1000)) == net.MAX_BURST
+
+
+def test_sender_throttle_once_per_minute():
+    throttle = net.SenderThrottle(interval=60.0)
+    assert throttle.allow("198.51.100.7", 0.0)
+    assert not throttle.allow("198.51.100.7", 30.0)
+    assert throttle.allow("198.51.100.8", 30.0)  # another sender has its own minute
+    assert throttle.allow("198.51.100.7", 60.0)
+
+
+def test_sender_throttle_memory_is_limited():
+    throttle = net.SenderThrottle(interval=60.0, limit=3)
+    for i in range(10):
+        assert throttle.allow(f"198.51.100.{i}", float(i))
+    assert len(throttle.last) == 3

@@ -95,6 +95,11 @@ def clean_text(raw: str) -> str:
     return _CONTROL_RE.sub("", raw).strip()[:MAX_TEXT]
 
 
+def clean_line(line: str, length: int = MAX_ECHO) -> str:
+    """A line for logs and diagnostics: control characters become spaces, the length is limited."""
+    return _CONTROL_RE.sub(" ", line).strip()[:length]
+
+
 def value_of(code: str, raw: str) -> tuple[int | float | None, str | None, str | None]:
     """Like `parse_value`, but a text code (`TXT`, `NFC.Ula` …) always gives text, also when it looks like a number."""
     if codes.is_text(code):
@@ -107,7 +112,7 @@ def parse_line(line: str, prefix: str) -> Record | Rejected | None:
     payloads = _find_payloads(line, prefix)
     if not payloads:
         return None
-    echo = line.strip()[:MAX_ECHO]
+    echo = clean_line(line)
     first_error: Rejected | None = None
     for payload in payloads:
         result = _parse_payload(payload, echo)

@@ -71,7 +71,7 @@
           "allowed_source": "Recommended: the IP address of your Miniserver. Leave empty to accept every sender.",
           "listen_address": "The address of Home Assistant that Loxone sends to. Automatic (recommended) takes the main address and finds it again after a change. All interfaces accepts lines on every network of Home Assistant – use it only if Loxone sends to another address.",
           "open_receiver_hint": "On (recommended): Repairs shows a message while the receiver accepts every sender or listens on all interfaces. The message helps you to limit the receiver.",
-          "auto_adopt": "On: a new value becomes an entity at once. Off: new values wait in Repairs until you confirm them.",
+          "auto_adopt": "On: a new value becomes an entity at once. Off: new values wait in Repairs until you confirm them. Without a sender filter, new values always wait in Repairs.",
           "learn_lights": "For the code Lc, the integration learns from the values if the light is a switch, dimmer, RGB or tunable white. Off: only Lc.sw, Lc.dim, Lc.rgb and Lc.tw set the kind.",
           "assign_areas": "A new room device goes into the area with the same name. Existing devices do not change.",
           "fire_events": "Sends the event loxone_logger_received with room, name, code and value. Use it in Developer tools → Events to watch the data. Off by default because it causes much traffic.",

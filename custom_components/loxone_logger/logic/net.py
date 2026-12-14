@@ -15,6 +15,10 @@ OPEN_NO_SENDER = "no_sender_filter"
 OPEN_ALL_INTERFACES = "all_interfaces"
 
 MAX_SENDERS = 8  # distinct senders that we remember (a flood with spoofed addresses must not grow memory)
+MAX_RATE = 200.0  # datagrams per second that we parse; more are dropped and only counted
+MAX_BURST = 400  # datagrams that may arrive at once after a quiet time
+SENDER_PROBLEM_INTERVAL = 60.0  # seconds: at most one new problem per foreign sender in this time
+MAX_THROTTLED_SENDERS = 256  # foreign senders that the throttle remembers
 
 
 def _usable(value: Any) -> str | None:
@@ -113,3 +117,43 @@ class SenderLog:
 
     def __len__(self) -> int:
         return len(self.counts)
+
+
+class RateLimit:
+    """Token bucket: at most `rate` datagrams per second on average, `burst` at once."""
+
+    def __init__(self, rate: float = MAX_RATE, burst: int = MAX_BURST) -> None:
+        self.rate = rate
+        self.burst = float(burst)
+        self.tokens = float(burst)
+        self.stamp: float | None = None
+
+    def allow(self, now: float) -> bool:
+        if self.stamp is not None and now > self.stamp:
+            self.tokens = min(self.burst, self.tokens + (now - self.stamp) * self.rate)
+        self.stamp = now if self.stamp is None else max(self.stamp, now)
+        if self.tokens >= 1.0:
+            self.tokens -= 1.0
+            return True
+        return False
+
+
+class SenderThrottle:
+    """At most one problem per sender and `interval`. The memory stays small also with spoofed senders."""
+
+    def __init__(self, interval: float = SENDER_PROBLEM_INTERVAL, limit: int = MAX_THROTTLED_SENDERS) -> None:
+        self.interval = interval
+        self.limit = limit
+        self.last: dict[str, float] = {}
+
+    def allow(self, sender: str, now: float) -> bool:
+        last = self.last.get(sender)
+        if last is not None and now - last < self.interval:
+            return False
+        if sender not in self.last and len(self.last) >= self.limit:
+            for key in [k for k, t in self.last.items() if now - t >= self.interval]:
+                del self.last[key]
+            if len(self.last) >= self.limit:
+                del self.last[min(self.last, key=self.last.__getitem__)]
+        self.last[sender] = now
+        return True
