@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install tools (test only – the logic itself has no dependencies)
-        run: pip install pytest ruff bandit
+        run: pip install pytest==9.2.0 ruff==0.17.8 bandit==1.9.4
       - name: Ruff lint
         run: ruff check .
       - name: Ruff format
