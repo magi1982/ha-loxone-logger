@@ -4,7 +4,6 @@ name: Identity
 
 on:
   push:
-    branches: [main]
   pull_request:
 
 permissions: {}
@@ -32,7 +31,13 @@ jobs:
             range="$BASE..$HEAD"
           elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             range="$BEFORE..$AFTER"
+          elif git rev-parse -q --verify origin/main >/dev/null \
+               && [ "$(git rev-parse origin/main)" != "$AFTER" ]; then
+            # New branch: check everything that is not on main yet.
+            range="origin/main..$AFTER"
           else
+            # Force push on main: only the last commit is known as new.
+            # Protect main against force pushes in the repository settings.
             range="$AFTER~1..$AFTER"
           fi
           bash .github/scripts/check_identity.sh "$range"
