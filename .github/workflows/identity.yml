@@ -3,7 +3,9 @@
 name: Identity
 
 on:
+  # push only on main: branches are checked in the pull request (no double runs)
   push:
+    branches: [main]
   pull_request:
 
 permissions: {}
