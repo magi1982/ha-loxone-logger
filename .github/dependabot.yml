@@ -12,3 +12,9 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # pytest-homeassistant-custom-component pins pytest-cov exactly, and versions after 0.13.316 need Python 3.14.
+    # Update both by hand together, when the tests run on Python 3.14.
+    ignore:
+      - dependency-name: pytest-cov
+      - dependency-name: pytest-homeassistant-custom-component
+        versions: [">=0.13.317"]
