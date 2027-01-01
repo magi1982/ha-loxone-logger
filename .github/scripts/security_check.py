@@ -43,7 +43,7 @@ RULES = {
 SOURCES = ("*.py", "*.js", "*.mjs", "*.cjs", "*.jsx", "*.ts", "*.mts", "*.tsx", "*.html", "*Dockerfile")
 # These two see a whole <script> as one hit. The check reads the code of the <script> as JavaScript instead.
 WHOLE_SCRIPT = {"insecure-document-method.yaml", "eval-detected.yaml"}
-SCRIPT = re.compile(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", re.S | re.I)
+SCRIPT = re.compile(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script\b[^>]*>", re.S | re.I)
 ZIZMOR_IGNORE = re.compile(r"#\s*zizmor:\s*ignore")
 TESTS = re.compile(r"(^|/)tests?(_\w+)?/")  # not shipped. Semgrep and bandit leave them out, on purpose.
 NOSEC = re.compile(r"#\s*nosec\b[\s:]*((?:B\d{3}[\s,]*)*)(.*)", re.I)
