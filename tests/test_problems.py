@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from logic import problems
 from logic.lineparser import Rejected, parse_line
-from logic.problems import MAX_AGE, ProblemLog, split_line
+from logic.problems import MAX_AGE, ProblemLog, md, split_line
 
 
 def reject(line):
@@ -105,8 +105,6 @@ def test_signature_ignores_repeated_lines():
 
 
 def test_addresses_are_no_links():
-    from custom_components.loxone_logger.logic.problems import md
-
     for text in ("https://example.org/x", "www.example.org", "HTTP://example.org", "a@example.org"):
         out = md(text)
         assert "://" not in out and "www." not in out and "\u200b" in out
