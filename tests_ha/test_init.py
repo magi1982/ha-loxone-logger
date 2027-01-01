@@ -106,8 +106,59 @@ async def test_diagnostics_hide_text_values_and_rejected_lines(hass: Any, loaded
     text = str(diag)
     assert "Example Person" not in text and "Secret value" not in text
     lines = diag["hub"]["stats"]["last_lines"]
-    assert any(row["line"] == "Entrance;Door;NFC.Ula;**REDACTED**" for row in lines)
-    assert all(item["last_line"] == "**REDACTED**" for item in diag["hub"]["problems"])
+    assert any(row["line"] == "Xxxxxxxx;Xxxx;NFC.Ula;**REDACTED**" for row in lines)
+    assert all(item["last_line"] == item["solution"] == "**REDACTED**" for item in diag["hub"]["problems"])
+    assert "Entrance" not in text and "Off ice" not in text and "Xxx xxx" in text
+
+
+async def test_diagnostics_hide_foreign_senders(hass: Any, loaded: MockConfigEntry) -> None:
+    send(hass, loaded, "HA;Office;Motion;Mo;1", sender="192.0.2.77")
+    diag = await async_get_config_entry_diagnostics(hass, loaded)
+    assert diag["hub"]["problems"] and "192.0.2.77" not in str(diag)
+
+
+async def test_no_type_change_without_sender_filter(hass: Any, entry: MockConfigEntry, udp: AsyncMock) -> None:
+    """Anybody in the network can send a line: a known value keeps its type, and no event is fired."""
+    hass.config_entries.async_update_entry(entry, options={**entry.options, OPT_SOURCE: "", "fire_events": True})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    hub = entry.runtime_data
+    send(hass, entry, "HA;Office;Motion;Mo;1")
+    hub.adopt(list(hub.model.pending))
+    await hass.async_block_till_done()
+    received = async_capture_events(hass, EVENT_RECEIVED)
+    send(hass, entry, "HA;Office;Motion;AI;5")
+    await hass.async_block_till_done()
+    value = next(iter(hub.model.entries.values()))
+    assert (value.code, value.platform, value.last_raw) == ("Mo", "binary_sensor", "1") and not received
+    assert hub.problems.as_list("de")[0]["reason"] == "type_change"
+    send(hass, entry, "HA;Office;Motion;Mo;0")
+    assert not len(hub.problems)
+    send(hass, entry, "HA;Office;Lamp;Lc.rgb;50")
+    hub.adopt(list(hub.model.pending))
+    for code in ("Lc", "Lc.sw"):
+        send(hass, entry, f"HA;Office;Lamp;{code};1")
+    lamp = next(e for e in hub.model.entries.values() if e.name == "Lamp")
+    assert (lamp.code, lamp.light_kind, lamp.last_raw) == ("Lc.rgb", "rgb", "50")
+
+
+async def test_unknown_codes_are_limited_and_errors_stay_private(hass: Any, loaded: MockConfigEntry, caplog: Any) -> None:
+    hub = loaded.runtime_data
+    with patch.object(hub, "_create"), patch.object(hub.rate_limit, "allow", return_value=True):
+        for i in range(260):
+            send(hass, loaded, f"HA;Office;X{i};Q{i};1")
+    assert len(hub.stats.unknown_codes) == 200
+    with patch.object(hub, "_handle_record", side_effect=RuntimeError("x")):
+        send(hass, loaded, "HA;Entrance;Door;NFC.Ula;Example Person")
+    assert "Could not handle a line with the code NFC.Ula" in caplog.text and "Example Person" not in caplog.text
+
+
+async def test_remove_deletes_the_messages(hass: Any, loaded: MockConfigEntry) -> None:
+    hub = loaded.runtime_data
+    hub._limit_issue()
+    assert any(d == DOMAIN for d, _ in ir.async_get(hass).issues)
+    assert await hass.config_entries.async_remove(loaded.entry_id)
+    await hass.async_block_till_done()
+    assert not any(d == DOMAIN for d, _ in ir.async_get(hass).issues)
 
 
 async def test_events(hass: Any, entry: MockConfigEntry, udp: AsyncMock) -> None:
@@ -254,3 +305,37 @@ async def test_no_sender_filter_new_values_wait(hass: Any, entry: MockConfigEntr
     assert not hub.model.entries
     assert "office/motion" in hub.model.pending
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"pending_{entry.entry_id}") is not None
+
+
+async def test_names_in_the_code_field_stay_private(hass: Any, loaded: MockConfigEntry) -> None:
+    """A missing or an extra field moves a name or a value to the place of the code."""
+    send(hass, loaded, "HA;Door;NFC.Ula;Mia", "HA;Office;Lamp;Nina Sample;1", "HA;Office;NFC.Ula;Nina;1")
+    diag = await async_get_config_entry_diagnostics(hass, loaded)
+    assert "Mia" not in str(diag) and "Nina" not in str(diag)
+    assert diag["hub"]["stats"]["unknown_codes"] == {"Xxxx": 1}
+
+
+async def test_other_code_of_the_same_kind_without_sender_filter(hass: Any, entry: MockConfigEntry, udp: AsyncMock) -> None:
+    """A door contact does not become a doorbell, a number not a text, because of a line from anybody."""
+    hass.config_entries.async_update_entry(entry, options={**entry.options, OPT_SOURCE: "", "fire_events": True})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    hub = entry.runtime_data
+    send(hass, entry, "HA;Office;Door;DI;0", "HA;Office;Temp;AI;21", "HA;www.example.org;x;AI;1")
+    names = next(i.translation_placeholders["names"] for i in ir.async_get(hass).issues.values() if i.translation_key == "pending")
+    assert "www.example" not in names and "Office / Door" in names
+    hub.adopt(list(hub.model.pending))
+    await hass.async_block_till_done()
+    impulses = async_capture_events(hass, EVENT_IMPULSE)
+    send(hass, entry, "HA;Office;Door;NFC.Bell;1", "HA;Office;Temp;TXT;boo")
+    await hass.async_block_till_done()
+    assert not impulses and [e.code for e in hub.model.entries.values()][:2] == ["DI", "AI"]
+    assert {p["reason"] for p in hub.problems.as_list()} == {"type_change"}
+
+
+async def test_foreign_data_does_not_count_as_alive(hass: Any, loaded: MockConfigEntry) -> None:
+    hub = loaded.runtime_data
+    hub._last_data = hub._alive_since = 0.0
+    send(hass, loaded, "something else")
+    assert not hub._alive_since
+    send(hass, loaded, "HA;Office;Temp;AI;21")
+    assert hub._alive_since

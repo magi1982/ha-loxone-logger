@@ -14,6 +14,7 @@ from homeassistant.helpers import config_validation as cv
 from .const import OPT_LISTEN, OPT_SOURCE
 from .hub import Hub
 from .logic import net
+from .logic.problems import md
 from .netinfo import async_listen_field
 
 FIELD_KEYS = "values"
@@ -102,7 +103,7 @@ class RenameFlow(_BaseFlow):
         return self.async_show_form(
             step_id="confirm",
             data_schema=vol.Schema({}),
-            description_placeholders={"old": f"{o.room} / {o.name}", "new": f"{n.room} / {n.name}"},
+            description_placeholders={"old": md(f"{o.room} / {o.name}"), "new": md(f"{n.room} / {n.name}")},
         )
 
 

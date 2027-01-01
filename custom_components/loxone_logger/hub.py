@@ -69,8 +69,17 @@ HA_PLATFORM = {codes.SENSOR: "sensor", codes.LIGHT: "sensor", codes.BINARY: "bin
 _norm = area_key
 
 
+def _label(entry: Entry) -> str:
+    """Room and name for a message in Repairs. They come from the network: no link, no Markdown."""
+    return problems.md(f"{entry.room} / {entry.name}")
+
+
 def _short(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()[:12]
+
+
+ALIVE_GAP = 24 * 3600.0  # seconds
+MAX_UNKNOWN_CODES = 200
 
 
 @dataclass
@@ -127,6 +136,8 @@ class Hub:
         self.store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}")
         self.model = Model(limit=int(self.opts[OPT_LIMIT]))
         self.stats = Stats()
+        self._last_data = 0.0  # last accepted datagram
+        self._alive_since = 0.0  # since then data arrives without a gap of more than a day
         self.entities: dict[str, Any] = {}
         self.orphans: list[Entry] = []
         self._adders: dict[str, Callable[[list[Any]], None]] = {}
@@ -408,25 +419,34 @@ class Hub:
             try:
                 self._handle_record(result)
             except Exception:  # noqa: BLE001 – one bad value must never stop the listener
-                LOG.exception("Could not handle %s", result)
+                LOG.exception("Could not handle a line with the code %s", result.code)  # room, name and value can be private
 
     @callback
     def _handle_record(self, rec: Record) -> None:
         now = time.time()
+        if now - self._last_data > ALIVE_GAP:
+            self._alive_since = now
+        self._last_data = now
         # Without a sender filter anybody in the network can send values: new values wait in Repairs.
         auto_adopt = bool(self.opts[OPT_AUTO_ADOPT]) and bool(self.opts[OPT_SOURCE])
-        obs = self.model.observe(rec, now, auto_adopt=auto_adopt, learn_lights=bool(self.opts[OPT_LEARN_LIGHTS]))
+        obs = self.model.observe(
+            rec, now, auto_adopt=auto_adopt, learn_lights=bool(self.opts[OPT_LEARN_LIGHTS]), allow_replace=bool(self.opts[OPT_SOURCE])
+        )
         self.stats.received += 1
         line = clean_line(f"{rec.room};{rec.name};{rec.code};{rec.raw}", length=512)
         self.stats.last_value = line
         self.stats.add_line("ok", line)
         LOG.debug("Received %s (%s)", line, obs.action)
         if not codes.lookup(rec.code, rec.unit)[0].known:
-            self.stats.unknown_codes[rec.code] += 1
+            if rec.code in self.stats.unknown_codes or len(self.stats.unknown_codes) < MAX_UNKNOWN_CODES:
+                self.stats.unknown_codes[rec.code] += 1
             self.problems.add(problems.UNKNOWN_CODE, problems.Parts("", rec.room, rec.name, rec.code), line, now)
-        elif obs.action != "limit":
+        elif obs.action not in ("limit", "type_change"):
             self.problems.resolve(rec.room, rec.name)
 
+        if obs.action == "type_change":  # before the events: a stranger must not trigger an automation with it
+            self.problems.add(problems.TYPE_CHANGE, problems.Parts("", rec.room, rec.name, rec.code), line, now)
+            return
         if obs.action == "update":
             self._move_room(obs.entry)
             for entity in self._own_entities(obs.entry.key):
@@ -612,7 +632,7 @@ class Hub:
             is_fixable=True,
             severity=ir.IssueSeverity.WARNING,
             translation_key="rename",
-            translation_placeholders={"old": f"{old.room} / {old.name}", "new": f"{new.room} / {new.name}"},
+            translation_placeholders={"old": _label(old), "new": _label(new)},
             data={"entry_id": self.entry_id, "kind": "rename", "old": old.key, "new": new.key},
         )
 
@@ -646,7 +666,7 @@ class Hub:
             is_fixable=True,
             severity=ir.IssueSeverity.WARNING,
             translation_key="pending",
-            translation_placeholders={"count": str(len(pending)), "names": ", ".join(f"{e.room} / {e.name}" for e in pending[:10])},
+            translation_placeholders={"count": str(len(pending)), "names": ", ".join(map(_label, pending[:10]))},
             data={"entry_id": self.entry_id, "kind": "pending"},
         )
         self._stats_dirty = True
@@ -680,6 +700,12 @@ class Hub:
     def _check_orphans(self, _now: Any = None) -> None:
         self.orphans = self.model.orphans(time.time(), float(self.opts[OPT_ORPHAN_DAYS]))
         issue_id = f"orphans_{self.entry_id}"
+        now = time.time()
+        # After a long break (Home Assistant or the Miniserver was off) every value is old. Delete only when data
+        # has arrived for a day: values that are still in use had the time to report.
+        alive = bool(self._alive_since) and now - self._last_data < ALIVE_GAP <= now - self._alive_since
+        if self.orphans and self.opts[OPT_ORPHAN_DELETE] and not alive:
+            return
         if self.orphans and self.opts[OPT_ORPHAN_DELETE]:
             LOG.info("Removing %s orphaned values", len(self.orphans))
             self.remove_keys([e.key for e in self.orphans])
@@ -697,7 +723,7 @@ class Hub:
                 translation_placeholders={
                     "count": str(len(self.orphans)),
                     "days": str(self.opts[OPT_ORPHAN_DAYS]),
-                    "names": ", ".join(f"{e.room} / {e.name}" for e in self.orphans[:10]),
+                    "names": ", ".join(map(_label, self.orphans[:10])),
                 },
                 data={"entry_id": self.entry_id, "kind": "orphans"},
             )

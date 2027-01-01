@@ -21,6 +21,7 @@ class LoggerEntity(Entity):
 
     _attr_has_entity_name = True
     _attr_should_poll = False
+    _unrecorded_attributes = frozenset({"last_received", "raw_value"})  # change with every line; the state is in the history
 
     # Extra entities of one value (for example "armed" next to an alarm status) set a suffix. They get the
     # unique id `<key>|<suffix>` and a translated name with the placeholder {name}.

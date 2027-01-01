@@ -38,7 +38,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--port", type=int, default=7000)
     parser.add_argument("--prefix", default="HA")
-    parser.add_argument("--bind", default="0.0.0.0", help="address to listen on (default: all)")  # nosec B104
+    parser.add_argument("--bind", default="0.0.0.0", help="address to listen on (default: all)")  # nosec B104 – test tool, the user chooses the address
     parser.add_argument("--save", type=Path, help="append the output to this file")
     args = parser.parse_args()
 

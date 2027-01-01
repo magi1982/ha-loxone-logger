@@ -23,3 +23,8 @@ Please **do not open a public issue**. Use GitHub's private vulnerability report
 | Private data in the repository | Examples use invented names; captures are git-ignored; secret scan in CI |
 
 UDP has no authentication. Use the sender filter and keep the port closed to the internet.
+
+## Updates
+
+Known gaps in packages: critical and high within 7 days, all others within 30 days. A weekly check looks for them.
+Every scanner must first find a planted error (`.github/scripts/security_check.py`). If it does not, the check is red.

@@ -95,7 +95,17 @@ async def test_orphans_are_deleted_automatically(hass: Any, entry: MockConfigEnt
     for value in hub.model.entries.values():
         value.last_seen = 0
     hub._check_orphans()
-    assert not hub.model.entries
+    assert hub.model.entries  # data arrives only since now: after a long break every value looks old
+    hub._alive_since -= 25 * 3600
+    hub._last_data -= 25 * 3600
+    hub._check_orphans()
+    assert hub.model.entries  # nothing arrives any more: the Miniserver is off, not the value
+    send(hass, entry, "HA;Hall;Motion;Mo;1")  # a gap of more than a day: wait again
+    hub._check_orphans()
+    assert len(hub.model.entries) == 2
+    hub._alive_since -= 25 * 3600
+    hub._check_orphans()
+    assert [e.room for e in hub.model.entries.values()] == ["Hall"]
 
 
 async def test_rename(hass: Any, entry: MockConfigEntry, udp: AsyncMock) -> None:

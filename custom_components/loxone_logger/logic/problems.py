@@ -17,6 +17,7 @@ MAX_LINE = 120  # characters of the line that we show
 UNKNOWN_CODE = "unknown_code"
 LIMIT = "limit"
 IGNORED_SENDER = "ignored_sender"
+TYPE_CHANGE = "type_change"
 
 _CONTROL_RE = re.compile(r"[\x00-\x1f\x7f]")
 _STAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$")
@@ -42,6 +43,10 @@ HINTS: dict[str, dict[str, str]] = {
         ),
         LIMIT: "Die Grenze von {limit} Werten ist erreicht. Erhöhe die Grenze in den Optionen oder lösche alte Werte.",
         IGNORED_SENDER: "Daten von {sender} ignoriert. Erlaubt ist nur der Absender in den Optionen.",
+        TYPE_CHANGE: (
+            "Der Wert kommt jetzt mit einem anderen Kürzel ({code}). "
+            "Ohne Absender-Filter ersetzt Home Assistant ihn nicht. Stelle den Absender-Filter auf deinen Miniserver."
+        ),
     },
     "en": {
         "bad_code": (
@@ -61,6 +66,10 @@ HINTS: dict[str, dict[str, str]] = {
         ),
         LIMIT: "The limit of {limit} values is reached. Raise the limit in the options or delete old values.",
         IGNORED_SENDER: "Data from {sender} ignored. Only the sender in the options is allowed.",
+        TYPE_CHANGE: (
+            "The value now arrives with another code ({code}). "
+            "Without a sender filter, Home Assistant does not replace it. Set the sender filter to your Miniserver."
+        ),
     },
 }
 
@@ -78,6 +87,7 @@ REASON_TEXT: dict[str, dict[str, str]] = {
         UNKNOWN_CODE: "Kürzel unbekannt (ohne Typ angenommen)",
         LIMIT: "Grenze erreicht",
         IGNORED_SENDER: "Fremder Absender",
+        TYPE_CHANGE: "Anderes Kürzel (nicht übernommen)",
     },
     "en": {
         "bad_code": "Invalid code",
@@ -92,15 +102,18 @@ REASON_TEXT: dict[str, dict[str, str]] = {
         UNKNOWN_CODE: "Unknown code (taken without type)",
         LIMIT: "Limit reached",
         IGNORED_SENDER: "Foreign sender",
+        TYPE_CHANGE: "Other code (not taken)",
     },
 }
 
 
+_LINK_RE = re.compile(r"(?i)[a-z][a-z0-9+.-]*:/|www\.|@")
 _MD_RE = re.compile(r"([\\`*_\[\]()<>#|!])")
 
 
 def md(text: str) -> str:
-    """Escape Markdown: the text comes from the network and is shown in a Repairs message."""
+    """Escape Markdown: the text comes from the network and is shown in a Repairs message. An address becomes no link."""
+    text = _LINK_RE.sub(lambda m: m.group(0)[:-1] + "\u200b" + m.group(0)[-1], text)
     return _MD_RE.sub(r"\\\1", text)
 
 

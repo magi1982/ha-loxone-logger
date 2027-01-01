@@ -95,11 +95,16 @@ class Model:
 
     # ---------- incoming values
 
-    def observe(self, rec: Record, now: float, auto_adopt: bool = True, learn_lights: bool = True) -> Observation:
+    def observe(
+        self, rec: Record, now: float, auto_adopt: bool = True, learn_lights: bool = True, allow_replace: bool = True
+    ) -> Observation:
         spec, hint = codes.lookup(rec.code, rec.unit)
         entry = self.entries.get(rec.key)
         if entry is not None:
             replace = entry.platform != spec.platform
+            other = replace or codes.lookup(rec.code) != codes.lookup(entry.code)  # AI → TXT, DI → doorbell, Lc.rgb → Lc
+            if other and not allow_replace:
+                return Observation("type_change", entry)  # nothing changes: a stranger could send this line
             entry.room, entry.name, entry.code, entry.platform = rec.room, rec.name, rec.code, spec.platform
             entry.last_seen, entry.last_raw = now, rec.raw
             entry.unit = rec.unit or entry.unit
