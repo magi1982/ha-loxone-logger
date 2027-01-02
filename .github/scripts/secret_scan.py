@@ -14,10 +14,10 @@ Exit code: 0 = clean, 1 = finding, 2 = the scan did not work. Standard library o
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
-import secrets
 import shutil
 import subprocess
 import sys
@@ -153,8 +153,11 @@ def scan(repo: Path, trufflehog: bool) -> tuple[list[Finding], int]:
 
 def self_test(trufflehog: bool) -> list[str]:
     """Plants made-up secrets and returns the places where none was found."""
-    token = "ghp_" + "".join(secrets.choice("abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(36))
-    word = "Sommer" + secrets.token_hex(3)
+    # Always the same values: trufflehog skips a random token that happens to contain a word like "cert" or "read".
+    digest = hashlib.sha256(b"made-up secret").digest() + hashlib.sha256(b"probe").digest()
+    letters = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    token = "ghp_" + "".join(letters[b % len(letters)] for b in digest[:36])
+    word = "Sommer" + digest.hex()[:6]
     env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull}
     with tempfile.TemporaryDirectory() as tmp:
         repo = Path(tmp)
