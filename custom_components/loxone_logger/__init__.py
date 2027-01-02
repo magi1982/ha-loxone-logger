@@ -5,6 +5,7 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN, PLATFORMS, STORAGE_VERSION
@@ -48,3 +49,6 @@ async def async_remove_config_entry_device(hass: HomeAssistant, entry: LoxoneLog
 async def async_remove_entry(hass: HomeAssistant, entry: LoxoneLoggerConfigEntry) -> None:
     """Delete the stored values when the integration is removed."""
     await Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}").async_remove()
+    for domain, issue_id in list(ir.async_get(hass).issues):  # the messages hold names of rooms and objects
+        if domain == DOMAIN and entry.entry_id in issue_id:
+            ir.async_delete_issue(hass, DOMAIN, issue_id)

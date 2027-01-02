@@ -2,6 +2,19 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [0.3.4] – 2027-01-01
+### Security
+- **No sender filter:** without a sender filter, a line with another type or code no longer replaces a known value. The problem list shows it. Set the sender filter to your Miniserver.
+- **Unknown codes:** the counter keeps at most 200 different codes.
+- **Messages in Repairs:** an address in a line from the network is no longer a link.
+### Privacy
+- **Diagnostics:** the file no longer shows the names of rooms and objects or the address of a foreign sender. It shows only the kind of characters, for example `Xxxxxx`.
+- **Log:** an error while handling a line no longer writes the line to the log.
+- **Removal:** when you delete the integration, its messages in Repairs go away too.
+### Fixed
+- **Delete orphaned values automatically:** after a long break, Home Assistant no longer deletes all values at the start. It deletes only when data has arrived for one day.
+- **Smaller database:** `last_received` and `raw_value` are no longer stored in the history.
+
 ## [0.3.3] – 2026-12-14
 ### Privacy
 - **Diagnostics without names:** the diagnostics file no longer shows raw values and rejected lines. Text values (for example `NFC.Ula`, `TXT`) can be the name of a person. The last lines show only room, name and code; rejected lines and the last line of each problem show `**REDACTED**`. You can share the file in an issue.

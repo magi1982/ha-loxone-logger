@@ -19,6 +19,7 @@ secrets.yaml
 *.key
 *.log
 coverage/
+.coverage
 htmlcov/
 .obsidian/workspace*.json
 .obsidian/cache

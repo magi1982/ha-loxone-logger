@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from logic import problems
 from logic.lineparser import Rejected, parse_line
-from logic.problems import MAX_AGE, ProblemLog, split_line
+from logic.problems import MAX_AGE, ProblemLog, md, split_line
 
 
 def reject(line):
@@ -91,7 +91,7 @@ def test_summary_escapes_markdown_from_the_network():
     log.add("bad_code", problems.Parts("", "[x](http://evil)", "<b>", "*"), "l", 1.0)
     text = log.summary("en")
     assert "](http" not in text.replace("\\](", "")
-    assert "\\[x\\]\\(http://evil\\)" in text and "\\<b\\>" in text
+    assert "\\[x\\]\\(http:\u200b//evil\\)" in text and "\\<b\\>" in text
 
 
 def test_signature_ignores_repeated_lines():
@@ -102,3 +102,10 @@ def test_signature_ignores_repeated_lines():
     assert log.signature() == sig
     log.add("bad_room", problems.Parts("", "A", "B", "?"), "l", 3.0)
     assert log.signature() != sig
+
+
+def test_addresses_are_no_links():
+    for text in ("https://example.org/x", "www.example.org", "HTTP://example.org", "a@example.org"):
+        out = md(text)
+        assert "://" not in out and "www." not in out and "\u200b" in out
+    assert md("Bad_1: °C") == "Bad\\_1: °C"
